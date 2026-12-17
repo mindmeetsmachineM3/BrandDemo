@@ -116,16 +116,19 @@ def load_chars():
             if bb:
                 im = im.crop(bb)
             name = Path(f).stem.split("_", 1)[-1].lower()
+            if name in SKIP:                                   # pictures with a visible generator watermark
+                continue
             out[name] = im
         except Exception as ex:
             print("character skipped", f, ex, file=sys.stderr)
     return out
 
 
+SKIP = {"hopeful"}
 MOODS = {"hook": ["stressed", "frustrated", "confused", "thinking", "anxious", "bored", "alarmed", "hesitant"],
          "stat": ["curious", "focused", "surprised", "thinking"], "funnel": ["thinking", "skeptical", "focused", "suspicious"],
-         "chat": ["happy", "curious", "amused"], "steps": ["determined", "inspired", "excited", "hopeful"],
-         "myth": ["skeptical", "suspicious", "confused"], "truth": ["proud", "inspired", "relieved", "happy"], "cta": ["excited", "proud", "hopeful", "happy"]}
+         "chat": ["happy", "curious", "amused"], "steps": ["determined", "inspired", "excited", "happy"],
+         "myth": ["skeptical", "suspicious", "confused"], "truth": ["proud", "inspired", "relieved", "happy"], "cta": ["excited", "proud", "happy", "relieved"]}
 
 
 def fit_h(im, h):

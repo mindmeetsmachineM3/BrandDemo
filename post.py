@@ -25,20 +25,25 @@ def save(st):
 
 
 def make_and_post(st, today, tag, dry, fake):
+    import random, time
     t = topics.next_topic(st, today, allow_ai=not fake)
+    t["id"] = f"{t['id']}-{int(time.time()) % 100000}"                        # unique file names / seeds for several runs a day
+    theme = random.choice([x for x in reel.THEMES if x != st.get("last_theme")])
+    os.environ["LEADS_THEME"] = theme                                         # a different colour theme every time
     OUT.mkdir(exist_ok=True)
     stem = f"{today.replace('-', '')}_{tag}_{t['id']}"
     mp4 = OUT / f"{stem}.mp4"
     info = reel.render(t, mp4, today + tag + t["id"], fake=fake, tmp=ROOT / "tmp")
     cap, fc = topics.caption(t), topics.first_comment(t)
     (OUT / f"{stem}.txt").write_text(cap + "\n\n--- first comment ---\n" + fc, encoding="utf-8")
-    print(f"built {mp4.name} voice={info['voice']} {info['total']:.1f}s")
+    print(f"built {mp4.name} theme={theme} voice={info['voice']} {info['total']:.1f}s")
     if dry:
         return
     import ig
     mid = ig.reel(str(mp4), cap)
     ig.comment(mid, fc)
     st.setdefault("topics", []).append(t["title"])
+    st["last_theme"] = theme
     print("POSTED", t["title"], mid)
 
 

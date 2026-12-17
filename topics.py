@@ -117,14 +117,24 @@ def check(t):
     return None
 
 
+ANGLES = ["first message to a prospect", "follow-up timing", "handling 'mehnga hai'", "WhatsApp status content", "lead quality vs quantity", "building trust before pitching", "listening before selling",
+          "how to qualify a lead in 3 questions", "mistakes beginners make in DMs", "keeping a simple lead tracking sheet", "voice note vs text message", "how often to follow up",
+          "asking for referrals politely", "talking to a skeptical prospect", "writing a clear offer in one line", "time management for part-time marketers", "dealing with rejection",
+          "reviving old cold leads respectfully", "what to say when a prospect says 'I will think'", "making the call to action simple", "using stories instead of pitching", "avoiding spam in groups",
+          "preparing before a call", "ending a conversation politely", "consistency over motivation"]
+
+
 def _gen(used, today):
+    import random as _r
+    angle = _r.choice([a for a in ANGLES if a.split()[0].lower() not in " ".join(used[-8:]).lower()] or ANGLES)
     key = os.getenv("GEMINI_API_KEY")
     if not key:
         return None
     prompt = f"""You write a 30-35 second Instagram Reel script for the page @{HANDLE} (business lead-generation help for affiliate marketers, network marketers and small businesses in India).
 Language: natural Hinglish in ROMAN letters only (no Devanagari). Educational, practical, calm, honest.
 HARD RULES: no income promises, no guarantees, no invented statistics, no claim like "X leads a day" results, no words like earn/income/rich/lakh/crore/guarantee/100%, no rupee amounts. Plain arithmetic examples are allowed only if labelled as an example.
-Topic must be NEW. Already used titles: {json.dumps(used[-20:])}. Date: {today}.
+Topic must be NEW and about THIS angle today: "{angle}". Already used titles: {json.dumps(used[-20:])}. Date: {today}.
+EVERYTHING the viewer reads must also be Hinglish in Roman letters (title, scene texts, steps, chat, myth/truth, points), NOT English sentences; short English business words are fine (follow-up, lead, DM, bio).
 Return JSON: {{"title": "...", "scenes": [5 scenes], "tags": ["#a","#b","#c"], "points": ["short bullet", "short bullet", "short bullet"]}}
 Scenes in this order: hook, then 2-3 from [stat, funnel, chat, steps, myth], then cta. Each scene: {{"type":..., "say":"spoken Hinglish line, 12-28 words", "data":{{...}}}}
 Each scene may also have "mood": one of thinking, focused, happy, excited, amused, curious, confused, skeptical, surprised, inspired, stressed, frustrated, bored, anxious, sad, determined, relieved, exhausted, proud, suspicious, hesitant, daydreaming, alarmed, peaceful, hopeful (the presenter character shows it; hook = the problem feeling, cta = positive).
@@ -173,7 +183,7 @@ def caption(t):
 
 
 def first_comment(t):
-    q = random.Random(t.get("id", "x")).choice(["Aap apne prospects ko sabse pehla message kya bhejte ho? Neeche likho 👇",
+    q = random.choice(["Aap apne prospects ko sabse pehla message kya bhejte ho? Neeche likho 👇",
                                                   "Is tip mein se kaunsa aap aaj hi try karoge? Comment karo 👇",
                                                   "Aapka sabse bada sales challenge kya hai? Comment mein batao 👇"])
     return q + "\nBusiness enquiry ke liye DM karo. 📩"
