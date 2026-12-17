@@ -52,6 +52,43 @@ LIBRARY = [
   {"type": "myth", "say": "Roz sirf offer daalna logon ko door karta hai. Pehle value do, phir offer.", "data": {"myth": "Roz sirf offer daalo", "truth": "Pehle value, phir offer"}},
   {"type": "cta", "say": CTA_LINES[2], "data": {}}],
   "tags": ["#whatsappstatus", "#digitalmarketingtips", "#smallbusinessindia"], "points": ["Ek useful tip", "Ek chhoti kahani", "Ek simple CTA"]},
+{"id": "firstmsg", "title": "Pehla message kaisa ho", "scenes": [
+  {"type": "hook", "say": "Pehla message hi decide karta hai ki samne wala reply karega ya nahi. Isliye isse jaldi mein mat bhejo.", "data": {"tag": "FIRST MESSAGE", "lines": ["Pehla message", "sab kuch hai."]}},
+  {"type": "myth", "say": "Log sochte hain ki lamba message zyada impress karta hai. Sach yeh hai ki chhota aur personal message zyada reply laata hai.", "data": {"myth": "Lamba message = impress", "truth": "Chhota message = reply"}},
+  {"type": "steps", "say": "Teen rules yaad rakho. Message chhota rakho. Unka naam ya baat use karo. Aur end mein sirf ek sawaal poochho.", "data": {"title": "FIRST MESSAGE RULES", "items": ["Chhota rakho", "Personal touch do", "Ek hi sawaal poochho"]}},
+  {"type": "cta", "say": CTA_LINES[0], "data": {}}],
+  "tags": ["#firstmessage", "#salesoutreach", "#dmtips"], "points": ["Chhota rakho", "Personal touch do", "Ek hi sawaal poochho"]},
+ {"id": "noreply", "title": "Reply nahi aaya toh?", "scenes": [
+  {"type": "hook", "say": "Prospect ne reply nahi kiya? Pareshan mat ho. Zyadatar log busy hote hain, interested nahi hone ka matlab nahi hai.", "data": {"tag": "NO REPLY", "lines": ["Reply nahi aaya?", "Ab kya karein?"]}},
+  {"type": "steps", "say": "Do din ka gap rakho. Phir naye angle se kuch useful bhejo. Aur aakhri message mein respect ke saath poochho.", "data": {"title": "WHEN THERE IS NO REPLY", "items": ["2 din ka gap", "Naya angle, useful baat", "Respect se aakhri sawaal"]}},
+  {"type": "chat", "say": "Message aisa ho jo reply dena aasaan bana de. Bas haan ya na bhi chalega.", "data": {"msgs": [["me", "Hi! Kal ka message dekha? Bas haan ya na bata dijiye."], ["them", "Sorry, busy tha. Details bhej do."], ["me", "Zaroor, abhi bhejta hoon."]]}},
+  {"type": "cta", "say": CTA_LINES[2], "data": {}}],
+  "tags": ["#followup", "#salesfollowup", "#noreply"], "points": ["2 din ka gap", "Naya angle, useful baat", "Respect se aakhri sawaal"]},
+ {"id": "trust", "title": "Profile trust kaise banaye", "scenes": [
+  {"type": "hook", "say": "Aapko message karne se pehle log aapka profile dekhte hain. Agar profile confusing hai, toh reply nahi aata.", "data": {"tag": "PROFILE TRUST", "lines": ["Profile dekhte hain", "pehle log."]}},
+  {"type": "myth", "say": "Log sochte hain ki fancy profile chahiye. Sach yeh hai ki clear profile zyada kaam karta hai.", "data": {"myth": "Fancy profile chahiye", "truth": "Clear profile chahiye"}},
+  {"type": "steps", "say": "Teen cheezein theek karo. Saaf photo lagao. Bio mein bataao ki aap kis ki help karte ho. Aur apna process dikhao.", "data": {"title": "TRUST CHECKLIST", "items": ["Saaf photo", "Bio mein clear kaam", "Process dikhao"]}},
+  {"type": "cta", "say": CTA_LINES[1], "data": {}}],
+  "tags": ["#instagrambio", "#personalbranding", "#profiletips"], "points": ["Saaf photo", "Bio mein clear kaam", "Process dikhao"]},
+ {"id": "routine", "title": "Roz ke 3 kaam", "scenes": [
+  {"type": "hook", "say": "Lead generation mein roz ke chhote kaam bade kaam se zyada asar karte hain. Bas ek simple routine chahiye.", "data": {"tag": "DAILY ROUTINE", "lines": ["Roz ke 3 kaam", "bas itna."]}},
+  {"type": "steps", "say": "Subah naye logon ko messages. Dopahar mein purane follow-ups. Aur shaam ko status aur review.", "data": {"title": "DAILY ROUTINE", "items": ["Subah: naye messages", "Dopahar: follow-ups", "Shaam: status + review"]}},
+  {"type": "funnel", "say": "Chhoti consistency se list badhti hai, aur follow-up se baat aage badhti hai.", "data": {"steps": ["Naye log", "Baat-cheet", "Follow-up"], "note": "Consistency > ek din ka josh"}},
+  {"type": "cta", "say": CTA_LINES[2], "data": {}}],
+  "tags": ["#dailyroutine", "#consistency", "#salesroutine"], "points": ["Subah: naye messages", "Dopahar: follow-ups", "Shaam: status + review"]},
+ {"id": "rejection", "title": "Na sunna seekho", "scenes": [
+  {"type": "hook", "say": "Kisi ne na bola toh dil chhota mat karo. Sales mein na ka matlab hamesha na nahi hota.", "data": {"tag": "REJECTION", "lines": ["\"Na\" ka matlab", "hamesha na nahi."]}},
+  {"type": "myth", "say": "Zyadatar log na ko personal le lete hain. Asal mein na ka matlab aksar abhi nahi ya samajh nahi aaya hota hai.", "data": {"myth": "Na matlab hamesha na", "truth": "Na matlab abhi nahi"}},
+  {"type": "chat", "say": "Aise jawab do. Samjho, sawaal poochho, aur darwaza khula rakho.", "data": {"msgs": [["them", "Abhi interest nahi hai."], ["me", "Koi baat nahi! Kya aap bata sakte hain kis wajah se?"], ["them", "Timing sahi nahi hai."]]}},
+  {"type": "cta", "say": CTA_LINES[0], "data": {}}],
+  "tags": ["#rejection", "#salesmindset", "#objectionhandling"], "points": ["Na matlab aksar abhi nahi", "Sawaal poochho", "Darwaza khula rakho"]},
+ {"id": "groups", "title": "Group mein spam mat karo", "scenes": [
+  {"type": "hook", "say": "WhatsApp groups mein baar baar offer daalne se log aapko block kar dete hain. Isse bachna zaroori hai.", "data": {"tag": "GROUP RULES", "lines": ["Group mein spam", "mat karo."]}},
+  {"type": "myth", "say": "Log sochte hain ki zyada groups mein zyada messages bhejo. Sach yeh hai ki pehle value do, phir baat shuru karo.", "data": {"myth": "Har group mein offer", "truth": "Pehle value, phir baat"}},
+  {"type": "steps", "say": "Teen kaam karo. Group ke rules padho. Kaam ki baat share karo. Aur interested logon ko personal message karo.", "data": {"title": "GROUP PLAYBOOK", "items": ["Rules padho", "Kaam ki baat share karo", "Interested ko personal DM"]}},
+  {"type": "cta", "say": CTA_LINES[1], "data": {}}],
+  "tags": ["#whatsappgroups", "#spamfree", "#networkingtips"], "points": ["Rules padho", "Kaam ki baat share karo", "Interested ko personal DM"]},
+
 ]
 
 SCENE_TYPES = {"hook", "stat", "funnel", "chat", "steps", "myth", "cta"}
@@ -90,6 +127,7 @@ HARD RULES: no income promises, no guarantees, no invented statistics, no claim 
 Topic must be NEW. Already used titles: {json.dumps(used[-20:])}. Date: {today}.
 Return JSON: {{"title": "...", "scenes": [5 scenes], "tags": ["#a","#b","#c"], "points": ["short bullet", "short bullet", "short bullet"]}}
 Scenes in this order: hook, then 2-3 from [stat, funnel, chat, steps, myth], then cta. Each scene: {{"type":..., "say":"spoken Hinglish line, 12-28 words", "data":{{...}}}}
+Each scene may also have "mood": one of thinking, focused, happy, excited, amused, curious, confused, skeptical, surprised, inspired, stressed, frustrated, bored, anxious, sad, determined, relieved, exhausted, proud, suspicious, hesitant, daydreaming, alarmed, peaceful, hopeful (the presenter character shows it; hook = the problem feeling, cta = positive).
 data shapes: hook {{"tag":"ALL CAPS 2-3 words","lines":["line1 (max 3 words)","line2 (max 4 words)"]}}; stat {{"label":"...","value":N,"suffix":" / din","result_label":"...","result":M,"result_suffix":" chats"}} (M = value*30 only);
 funnel {{"steps":["3 short labels"],"note":"short honest note e.g. Example math"}}; chat {{"msgs":[["them","text"],["me","text"],["them","text"]]}} (max 3 msgs, each under 12 words); steps {{"title":"ALL CAPS","items":["3 short items under 5 words"]}};
 myth {{"myth":"under 6 words","truth":"under 7 words"}}; cta {{"say" only, data {{}}}} and the cta say must invite to DM for business enquiry and follow for the next tip.
@@ -119,7 +157,8 @@ def next_topic(st, today, allow_ai=True):
     if t:
         return t
     left = [x for x in LIBRARY if x["title"] not in used] or LIBRARY
-    return left[len(used) % len(left)]
+    import time
+    return random.Random(f"{today}-{os.getenv('GITHUB_RUN_ID', '')}-{time.time()}").choice(left)      # test runs never repeat the same topic
 
 
 BASE_TAGS = ["#leadgeneration", "#salestips", "#digitalmarketingindia", "#businessgrowth", "#networkmarketing", "#affiliatemarketing", "#salesconversation", "#leadsolutionin"]
