@@ -4,13 +4,15 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-import curriculum, reel, topics, voice, viz
+import curriculum, reel, topics, voice, viz, presenter
 from reel import W, H, FPS, F, panel, text, wrap, ease, back, load_chars, SKIP, encode, sfx
 from ff import FFMPEG
 
-BG, BG2 = (250, 246, 236), (243, 236, 250)
-P, P2, PL, PD = (112, 64, 204), (150, 112, 232), (232, 222, 250), (62, 28, 140)
-INK, SOFT, WHITE, AMB, RED, GRN = (38, 22, 86), (150, 138, 182), (255, 255, 255), (245, 166, 35), (222, 70, 100), (40, 170, 110)
+BG, BG2 = (6, 8, 34), (30, 14, 72)
+P, P2, PL, PD = viz.P, viz.P2, viz.PL, viz.PD
+INK, SOFT, WHITE, AMB, RED, GRN = viz.INK, viz.SOFT, viz.WHITE, viz.AMB, viz.RED, viz.GRN
+DK, CARD, ACCT = viz.DK, viz.CARD, viz.ACCT
+TEAL_, PINK_ = viz.TEAL, viz.PINK
 HANDLE = topics.HANDLE
 MOODS = {"question": ["stressed", "confused", "thinking", "frustrated", "anxious", "hesitant"], "daycard": ["excited", "happy", "inspired"],
          "concept": ["curious", "focused", "inspired", "thinking"], "compare": ["thinking", "curious", "focused"], "steps": ["determined", "focused", "inspired"],
@@ -97,7 +99,7 @@ class Light:
             b = Image.new("RGBA", (s, s), (0, 0, 0, 0))
             ImageDraw.Draw(b).ellipse((s * .27, s * .27, s * .73, s * .73), fill=c + (95,))
             return b.filter(ImageFilter.GaussianBlur(s * .09))
-        self.b1, self.b2 = blob(P2, 900), blob((255, 190, 120), 760)
+        self.b1, self.b2 = blob((110, 60, 220), 900), blob((40, 110, 230), 760)
         self.pts = np.random.RandomState(seed % 10 ** 6).rand(24, 4)
 
     def frame(self, t):
@@ -107,11 +109,11 @@ class Light:
         d = ImageDraw.Draw(img)
         for x in range(60, W, 90):
             for y in range(60, H, 90):
-                d.ellipse((x - 2, y - 2, x + 2, y + 2), fill=P + (22,))
+                d.ellipse((x - 2, y - 2, x + 2, y + 2), fill=P2 + (26,))
         for x, y, s, z in self.pts:
             yy = (y - t * (.015 + s * .03)) % 1
             r = 3 + z * 5
-            d.ellipse((x * W - r, yy * H - r, x * W + r, yy * H + r), fill=P2 + (int(50 + 40 * math.sin(t + x * 7)),))
+            d.ellipse((x * W - r, yy * H - r, x * W + r, yy * H + r), fill=(200, 190, 255, int(60 + 60 * math.sin(t + x * 7))))
         return img
 
 
@@ -120,7 +122,7 @@ class Series:
         self.day = day_no
         self.rg = random.Random(seed)
         self.bg = Light(abs(hash(seed)) % 10 ** 6)
-        self.chars = load_chars()
+        self.chars = presenter.load()
         self._cc, self.moodmap, self.mood = {}, {}, "happy"
         lg = Path(__file__).parent / "assets" / "logo.png"
         self.logo = Image.open(lg).convert("RGBA").resize((88, 88), Image.LANCZOS) if lg.exists() else None
@@ -132,24 +134,29 @@ class Series:
         return self.chars.get(mood) or self.chars[self.rg.choice(list(self.chars))]
 
     def char(self, img, t, cx, base, h, mood, pop=1.0):
+        """presenter photo in a glowing circle (diameter ~ 0.92 h), emotion by mood"""
         im = self.pick(mood)
         if im is None:
             return
-        key = (id(im), h)
+        dia = int(h * .92 * (.88 + .12 * min(pop, 1)))
+        cy = int(base - h * .5 + 7 * math.sin(t * 2))
+        key = (id(im), dia)
         if key not in self._cc:
-            c = im.resize((max(1, int(im.width * h / im.height)), h), Image.LANCZOS)
-            self._cc[key] = c.filter(ImageFilter.UnsharpMask(radius=2, percent=60, threshold=2)) if h > im.height else c
+            c = im.resize((dia, dia), Image.LANCZOS).convert("RGBA")
+            m = Image.new("L", (dia * 3, dia * 3), 0)
+            ImageDraw.Draw(m).ellipse((0, 0, dia * 3 - 1, dia * 3 - 1), fill=255)
+            c.putalpha(m.resize((dia, dia), Image.LANCZOS))
+            self._cc[key] = c
         c = self._cc[key]
-        if pop < 1:
-            c = c.resize((int(c.width * (.85 + .15 * pop)), int(c.height * (.85 + .15 * pop))), Image.LANCZOS)
-        g = Image.new("RGBA", img.size, (0, 0, 0, 0))
-        ImageDraw.Draw(g).ellipse((cx - c.width * .55, base - c.height * .95, cx + c.width * .55, base + 10), fill=P2 + (95,))
-        img.alpha_composite(g.filter(ImageFilter.GaussianBlur(40)))
-        img.alpha_composite(c, (cx - c.width // 2, base - c.height + int(7 * math.sin(t * 2))))
+        viz.glow(img, cx, cy, int(dia * .62), P2, 110)
+        d = ImageDraw.Draw(img)
+        d.ellipse((cx - dia // 2 - 12, cy - dia // 2 - 12, cx + dia // 2 + 12, cy + dia // 2 + 12), fill=P + (255,))
+        d.ellipse((cx - dia // 2 - 5, cy - dia // 2 - 5, cx + dia // 2 + 5, cy + dia // 2 + 5), fill=AMB + (255,))
+        img.alpha_composite(c, (cx - dia // 2, cy - dia // 2))
 
     def chrome(self, img, t, total):
         d = ImageDraw.Draw(img)
-        d.ellipse((40, 52, 148, 160), fill=P + (255,))
+        d.ellipse((40, 52, 148, 160), fill=P + (255,), outline=WHITE + (255,), width=3)
         if self.logo:
             img.alpha_composite(self.logo, (50, 62))
         else:
@@ -158,12 +165,12 @@ class Series:
         tag = "30 DAYS • 30 REELS"
         tw = d.textlength(tag, font=F(24)) + 40
         panel(img, 166, 114, tw, 44, 22, fill=PL + (255,))
-        text(img, (186, 136), tag, F(24), P, "lm", shadow=False)
+        text(img, (186, 136), tag, F(24), ACCT, "lm", shadow=False)
         lab = "INTRO" if self.day == 0 else f"DAY {self.day:02d}"
         lw = d.textlength(lab, font=F(40)) + 56
         panel(img, W - 40 - lw, 70, lw, 76, 38, fill=P + (255,))
         text(img, (W - 40 - lw / 2, 108), lab, F(40), WHITE, "mm", shadow=False)
-        d.rectangle((0, 0, W, 8), fill=PL + (255,))
+        d.rectangle((0, 0, W, 8), fill=(40, 34, 100, 255))
         d.rectangle((0, 0, int(W * t / total), 8), fill=P + (255,))
         text(img, (W // 2, 1842), curriculum.TOPIC.upper(), F(26, False), SOFT, "mm", shadow=False)
 
@@ -188,7 +195,7 @@ class Series:
             acc += w
         lh = 84
         y0 = 1745 - lh * len(lines)
-        panel(img, 50, y0 - 22, W - 100, lh * len(lines) + 38, 36, fill=WHITE + (238,), outline=PL + (255,), ow=3)
+        panel(img, 50, y0 - 22, W - 100, lh * len(lines) + 38, 36, fill=(10, 8, 40, 215), outline=(80, 70, 170, 255), ow=3)
         n = 0
         for ln in lines:
             tw = d.textlength(" ".join(ln), font=f) + 14 * (len(ln) - 1)
@@ -196,15 +203,15 @@ class Series:
             for w in ln:
                 ww = d.textlength(w, font=f)
                 if n == idx:
-                    panel(img, x - 9, y0 + 2, ww + 18, 72, 20, fill=P + (255,))
-                    d.text((x, y0 + 7), w, font=f, fill=WHITE + (255,))
+                    panel(img, x - 9, y0 + 2, ww + 18, 72, 20, fill=AMB + (255,))
+                    d.text((x, y0 + 7), w, font=f, fill=DK + (255,))
                 else:
-                    d.text((x, y0 + 7), w, font=f, fill=INK + (255,) if n < idx else SOFT + (255,))
+                    d.text((x, y0 + 7), w, font=f, fill=WHITE + (255,) if n < idx else (140, 140, 200, 255))
                 x += ww + d.textlength(" ", font=f) + 14
                 n += 1
             y0 += lh
 
-    def card(self, img, x, y, w, h, r=40, fill=WHITE, outline=PL, ow=4, shade=True):
+    def card(self, img, x, y, w, h, r=40, fill=CARD, outline=(78, 68, 170), ow=4, shade=True):
         if shade:
             s = Image.new("RGBA", img.size, (0, 0, 0, 0))
             ImageDraw.Draw(s).rounded_rectangle((x + 4, y + 14, x + w + 4, y + h + 14), r, fill=P + (55,))
@@ -241,7 +248,7 @@ class Series:
         ls = wrap(d["title"], F(66), 940)[:2]
         for i, ln in enumerate(ls):
             text(img, (W // 2, 840 + i * 84), ln, F(66), INK, "mm", shadow=False, alpha=int(255 * ease(u * 4)))
-        self.char(img, t, W // 2, 1450, 470, self.mood, ease(u * 5))
+        self.char(img, t, W // 2, 1400, 330, self.mood, ease(u * 5))
 
     def s_concept(self, img, u, t, d):
         w = d["word"]
@@ -250,8 +257,8 @@ class Series:
             f = F(f.size - 10)
         tw = ImageDraw.Draw(img).textlength(w, font=f)
         wp = ease(u * 4)
-        panel(img, W // 2 - tw / 2 - 20, 400, (tw + 40) * wp, f.size + 40, 30, fill=PL + (255,))
-        text(img, (W // 2, 400 + f.size // 2 + 24), w, f, P, "mm", shadow=False, alpha=int(255 * min(1, wp * 2)))
+        panel(img, W // 2 - tw / 2 - 20, 400, (tw + 40) * wp, f.size + 40, 30, fill=P + (255,))
+        text(img, (W // 2, 400 + f.size // 2 + 24), w, f, WHITE, "mm", shadow=False, alpha=int(255 * min(1, wp * 2)))
         self.card(img, 80, 400 + f.size + 110, 920, 250, 40)
         ls = wrap(d["sub"], F(54, False), 820)[:2]
         for i, ln in enumerate(ls):
@@ -268,7 +275,7 @@ class Series:
                 continue
             x = 60 + side * 490
             y = 260 + int((1 - p) * 120)
-            self.card(img, x, y, 470, 700, 40, fill=(P if good else WHITE), outline=(PD if good else PL))
+            self.card(img, x, y, 470, 700, 40, fill=(P if good else CARD), outline=(PD if good else (78, 68, 170)))
             fg = WHITE if good else INK
             text(img, (x + 235, y + 70), title, F(42), fg, "mm", shadow=False)
             ImageDraw.Draw(img).line((x + 40, y + 120, x + 430, y + 120), fill=(P2 if good else PL) + (255,), width=4)
@@ -308,7 +315,7 @@ class Series:
                 dd.line((x + 896, y + 122, x + 934, y + 70), fill=GRN + (255,), width=10)
 
     def s_myth(self, img, u, t, d):
-        self.card(img, 60, 250, 960, 330, 44, fill=(255, 232, 238), outline=RED)
+        self.card(img, 60, 250, 960, 330, 44, fill=(70, 24, 56), outline=RED)
         panel(img, 100, 284, 170, 54, 27, fill=RED + (255,))
         text(img, (185, 311), "MYTH", F(30), WHITE, "mm", shadow=False)
         ls = wrap(d["myth"], F(60), 860)[:3]
@@ -346,7 +353,7 @@ class Series:
             mine = who == "me"
             if p < 1:
                 xx = 800 if mine else 150
-                panel(img, xx, y, 130, 70, 35, fill=(P if mine else (236, 232, 244)) + (255,))
+                panel(img, xx, y, 130, 70, 35, fill=(P if mine else (62, 54, 138)) + (255,))
                 for k in range(3):
                     r = 7 + 4 * max(0, math.sin(t * 9 - k))
                     ImageDraw.Draw(img).ellipse((xx + 34 + k * 30 - r, y + 35 - r, xx + 34 + k * 30 + r, y + 35 + r), fill=(WHITE if mine else SOFT) + (255,))
@@ -355,14 +362,14 @@ class Series:
             bh = 36 + 56 * len(ls)
             bw = int(max(ImageDraw.Draw(img).textlength(l, font=f) for l in ls) + 56)
             x = 930 - bw if mine else 150
-            panel(img, x, y, bw, bh, 34, fill=(P if mine else (236, 232, 244)) + (255,))
+            panel(img, x, y, bw, bh, 34, fill=(P if mine else (62, 54, 138)) + (255,))
             for k, l in enumerate(ls):
                 text(img, (x + 28, y + 20 + 56 * k), l, f, WHITE if mine else INK, "la", shadow=False)
             y += bh + 30
 
     def s_funnel(self, img, u, t, d):
         ws = [900, 740, 600]
-        cols = [(196, 176, 242), P2, P]
+        cols = [(98, 74, 192), P2, P]
         for i, s in enumerate(d["steps"][:3]):
             p = ease(u * 3.2 - i * .6)
             if p <= 0:
@@ -370,7 +377,7 @@ class Series:
             w, y = ws[i] * p, 270 + i * 235
             self.card(img, W // 2 - w / 2, y, w, 170, 40, fill=cols[i], outline=cols[i])
             if p > .6:
-                text(img, (W // 2, y + 85), s, F(44), INK if i == 0 else WHITE, "mm", shadow=False)
+                text(img, (W // 2, y + 85), s, F(44), WHITE, "mm", shadow=False)
             if i < 2 and p > .9:
                 ImageDraw.Draw(img).polygon([(W // 2 - 24, y + 184), (W // 2 + 24, y + 184), (W // 2, y + 222)], fill=SOFT + (255,))
         if d.get("note") and u > .6:
@@ -392,7 +399,7 @@ class Series:
             text(img, (540, 625), "1000 ÷ 10 = 100 per lead", F(46), (150, 90, 0), "mm", shadow=False)
 
     def s_task(self, img, u, t, d):
-        self.card(img, 70, 260, 940, 720, 50, fill=WHITE, outline=P)
+        self.card(img, 70, 260, 940, 720, 50, fill=CARD, outline=P)
         panel(img, 70, 260, 940, 120, 50, fill=P + (255,))
         text(img, (W // 2, 320), "AAJ KA TASK", F(54), WHITE, "mm", shadow=False)
         box = 120
@@ -409,18 +416,18 @@ class Series:
         if u > .55:
             tw = ImageDraw.Draw(img).textlength("Karke comment karo: DONE", font=F(38)) + 70
             panel(img, W // 2 - tw / 2, 1010, tw, 84, 42, fill=AMB + (255,))
-            text(img, (W // 2, 1052), "Karke comment karo: DONE", F(38), INK, "mm", shadow=False)
+            text(img, (W // 2, 1052), "Karke comment karo: DONE", F(38), DK, "mm", shadow=False)
 
     def s_teaser(self, img, u, t, d):
         n = d["day"]
-        self.card(img, 90, 250, 900, 620, 54, fill=WHITE, outline=P)
+        self.card(img, 90, 250, 900, 620, 54, fill=CARD, outline=P)
         if n:
             text(img, (W // 2, 330), "AGLA LESSON", F(40), P, "mm", shadow=False)
             text(img, (W // 2, 480), f"DAY {n:02d}", F(170), P, "mm", shadow=False)
             for i, ln in enumerate(wrap(d["title"], F(58), 800)[:2]):
                 text(img, (W // 2, 640 + i * 72), ln, F(58), INK, "mm", shadow=False)
             panel(img, 230, 770, 620, 70, 35, fill=PL + (255,))
-            text(img, (W // 2, 805), "Kal " + d["when"], F(36), P, "mm", shadow=False)
+            text(img, (W // 2, 805), "Kal " + d["when"], F(36), ACCT, "mm", shadow=False)
         else:
             text(img, (W // 2, 400), "30/30", F(190), P, "mm", shadow=False)
             text(img, (W // 2, 620), "Series complete!", F(62), INK, "mm", shadow=False)
@@ -452,7 +459,7 @@ class Series:
                 self.mood = mood
                 (self.SC2.get((kind, sc.get("var"))) or self.SC[kind])(self, img, u, t, sc["data"])
                 if kind in ("concept", "compare", "steps", "myth", "chat", "funnel", "stat", "task"):
-                    self.char(img, t, W // 2, 1395, 330 if kind != "task" else 300, mood, ease(u * 6))
+                    self.char(img, t, W // 2, 1385, 330 if kind != "task" else 300, mood, ease(u * 6))
                 if t - acc < .18:
                     img.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, int(120 * (1 - (t - acc) / .18)))))
                 self.caption(img, sc["say"], u, dur)
@@ -493,60 +500,75 @@ def cover_parts(d):
     return out[:4], note or _short(d["title"], 3)
 
 
+def _fade_photo(ph, W_=900, H_=1090):
+    """crop the portrait, tint it to the navy/purple look and fade its edges into the background"""
+    w, h = ph.size
+    y0, y1 = int(h * .05), int(h * .80)
+    ph = ph.crop((0, y0, w, y1)).resize((W_, int((y1 - y0) * W_ / w)), Image.LANCZOS)
+    ph = ph.crop((0, 0, W_, min(ph.height, H_))).convert("RGBA")
+    tint = Image.new("RGBA", ph.size, (60, 30, 140, 70))
+    ph = Image.alpha_composite(ph, tint)
+    a = np.ones((ph.height, ph.width), dtype=np.float32)
+    yy, xx = np.mgrid[0:ph.height, 0:ph.width]
+    a *= np.clip(yy / 160.0, 0, 1) * np.clip((ph.height - yy) / 300.0, 0, 1) * np.clip(xx / 130.0, 0, 1) * np.clip((ph.width - xx) / 130.0, 0, 1)
+    ph.putalpha(Image.fromarray((a * 255).astype(np.uint8)))
+    return ph
+
+
 def cover(day_no, out, seed="cover"):
-    """grid cover: series header, presenter, sticky note, DAY nn/30 chip, bold title, row of icon cards"""
+    """grid cover in the reference style: header, the client's photo, sticky note, DAY nn/30 chip, bold title, row of icon cards"""
     d = next(x for x in curriculum.DAYS if x["day"] == day_no)
     s = Series(day_no, seed)
     img = s.bg.frame(2.0)
     labels, note = cover_parts(d)
-    dd = ImageDraw.Draw(img)
-    # presenter first, header on top of it
-    viz.glow(img, 540, 900, 420, P2, 120)
-    s.char(img, 0, 540, 1260, 760, ["excited", "happy", "inspired", "proud", "curious", "determined"][day_no % 6])
-    text(img, (540, 270), "Lead Generation", F(112), INK, "mm", shadow=False)
-    rib = Image.new("RGBA", (640, 120), (0, 0, 0, 0))
-    ImageDraw.Draw(rib).rounded_rectangle((0, 10, 640, 100), 20, fill=AMB + (255,), outline=INK + (255,), width=4)
-    ImageDraw.Draw(rib).text((320, 56), "FROM SCRATCH", font=F(60), fill=INK + (255,), anchor="mm")
+    viz.glow(img, 540, 800, 470, (110, 60, 230), 150)
+    viz.glow(img, 200, 1100, 260, (40, 110, 230), 110)
+    ph = presenter.cover_photo(day_no)
+    if ph is not None:
+        fp = _fade_photo(ph)
+        img.alpha_composite(fp, (18, 330))
+    # header (on top of the photo)
+    text(img, (540, 215), "Lead Generation", F(108), WHITE, "mm", shadow=True)
+    rib = Image.new("RGBA", (700, 120), (0, 0, 0, 0))
+    ImageDraw.Draw(rib).rounded_rectangle((0, 10, 700, 100), 20, fill=AMB + (255,), outline=DK + (255,), width=4)
+    ImageDraw.Draw(rib).text((350, 56), "BUSINESS GROWTH", font=F(60), fill=DK + (255,), anchor="mm")
     rib = rib.rotate(2, resample=Image.BICUBIC, expand=True)
-    img.alpha_composite(rib, (540 - rib.width // 2, 345))
-    # side graphics (different per day)
+    img.alpha_composite(rib, (540 - rib.width // 2, 285))
+    # side graphics
     k = day_no % 4
-    viz.phone(img, 50, 700, 250, 440, ["feed", "video", "chat", "ad"][k], 0, day_no, icon=viz.pick_icon(d["title"], day_no), tilt=7)
-    viz.chip(img, 175, 660, "LEADS", P, WHITE, 30, 24, icon="magnet") if k % 2 else viz.chip(img, 175, 660, "WHATSAPP", GRN if False else (40, 170, 110), WHITE, 28, 22, icon="chat")
-    # sticky note
+    viz.phone(img, 40, 620, 250, 440, ["feed", "video", "chat", "ad"][k], 0, day_no, icon=viz.pick_icon(d["title"], day_no), tilt=7)
+    viz.chip(img, 165, 585, "LEADS", P, WHITE, 30, 24, icon="magnet") if k % 2 else viz.chip(img, 165, 585, "WHATSAPP", GRN, WHITE, 28, 22, icon="chat")
     lay = Image.new("RGBA", (330, 300), (0, 0, 0, 0))
     ld = ImageDraw.Draw(lay)
-    ld.rectangle((14, 20, 320, 290), fill=P + (60,)); ld.rectangle((4, 10, 308, 276), fill=(255, 238, 150, 255)); ld.ellipse((140, 0, 176, 36), fill=RED + (255,))
+    ld.rectangle((14, 20, 320, 290), fill=(0, 0, 0, 90)); ld.rectangle((4, 10, 308, 276), fill=(255, 238, 150, 255)); ld.ellipse((140, 0, 176, 36), fill=RED + (255,))
     f = F(54)
-    nt = note.upper()
-    ls = wrap(nt, f, 270)[:3]
+    ls = wrap(note.upper(), f, 270)[:3]
     for i, ln in enumerate(ls):
-        ld.text((156, 150 + (i - (len(ls) - 1) / 2) * 62), ln, font=f, fill=INK + (255,), anchor="mm")
+        ld.text((156, 150 + (i - (len(ls) - 1) / 2) * 62), ln, font=f, fill=DK + (255,), anchor="mm")
     lay = lay.rotate(-6, resample=Image.BICUBIC, expand=True)
-    img.alpha_composite(lay, (700, 660))
+    img.alpha_composite(lay, (710, 600))
     # day chip + title
     chp = Image.new("RGBA", (560, 130), (0, 0, 0, 0))
-    ImageDraw.Draw(chp).rounded_rectangle((0, 8, 560, 118), 40, fill=AMB + (255,), outline=INK + (255,), width=5)
-    ImageDraw.Draw(chp).text((280, 62), "INTRO" if day_no == 0 else f"DAY {day_no:02d} / 30", font=F(80), fill=INK + (255,), anchor="mm")
+    ImageDraw.Draw(chp).rounded_rectangle((0, 8, 560, 118), 40, fill=viz.YEL + (255,), outline=DK + (255,), width=5)
+    ImageDraw.Draw(chp).text((280, 62), "INTRO" if day_no == 0 else f"DAY {day_no:02d} / 30", font=F(80), fill=DK + (255,), anchor="mm")
     chp = chp.rotate(2.5, resample=Image.BICUBIC, expand=True)
-    img.alpha_composite(chp, (540 - chp.width // 2, 1150))
+    img.alpha_composite(chp, (540 - chp.width // 2, 1160))
     ls = wrap(d["title"].upper(), F(84), 960)[:2]
     for i, ln in enumerate(ls):
-        text(img, (544, 1330 + i * 100 + 4), ln, F(84), PL, "mm", shadow=False)
-        text(img, (540, 1330 + i * 100), ln, F(84), INK, "mm", shadow=False)
-    # icon cards
+        text(img, (540, 1340 + i * 100), ln, F(84), viz.YEL if i == len(ls) - 1 and len(ls) > 1 else WHITE, "mm", shadow=True)
     n = max(len(labels), 1)
     cw = int(min(230, (960 - 20 * (n - 1)) / n))
     x0 = 540 - (n * cw + 20 * (n - 1)) / 2
     for i, lb in enumerate(labels):
         x = x0 + i * (cw + 20)
         c = viz.ACC[(day_no + i) % 6]
-        s.card(img, x, 1500, cw, 210, 34, fill=WHITE, outline=c)
-        img.alpha_composite(viz.ic(viz.pick_icon(lb, i + day_no), 84, c, WHITE), (int(x + cw / 2 - 42), 1516))
-        for k2, l in enumerate(wrap(lb, F(28), cw - 16)[:2]):
-            text(img, (x + cw / 2, 1630 + k2 * 34 - (len(wrap(lb, F(28), cw - 16)[:2]) - 1) * 14), l, F(28), INK, "mm", shadow=False)
-    panel(img, 290, 1745, 500, 70, 35, fill=PL + (255,))
-    text(img, (540, 1781), "@" + HANDLE, F(34), INK, "mm", shadow=False)
+        s.card(img, x, 1520, cw, 200, 34, fill=CARD, outline=c)
+        img.alpha_composite(viz.ic(viz.pick_icon(lb, i + day_no), 80, c, CARD), (int(x + cw / 2 - 40), 1534))
+        wl = wrap(lb, F(28), cw - 16)[:2]
+        for k2, l in enumerate(wl):
+            text(img, (x + cw / 2, 1645 + k2 * 34 - (len(wl) - 1) * 14), l, F(28), WHITE, "mm", shadow=False)
+    panel(img, 290, 1755, 500, 66, 33, fill=(60, 48, 140, 255))
+    text(img, (540, 1788), "@" + HANDLE, F(34), WHITE, "mm", shadow=False)
     img.convert("RGB").save(out, quality=92)
     return out
 

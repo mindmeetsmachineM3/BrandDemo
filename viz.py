@@ -5,8 +5,9 @@ from PIL import Image, ImageDraw, ImageFilter
 import curriculum
 from reel import W, H, F, panel, text, wrap, ease, back
 
-P, P2, PL, PD = (112, 64, 204), (150, 112, 232), (232, 222, 250), (62, 28, 140)
-INK, SOFT, WHITE, AMB, RED, GRN = (38, 22, 86), (150, 138, 182), (255, 255, 255), (245, 166, 35), (222, 70, 100), (40, 170, 110)
+P, P2, PL, PD = (128, 84, 226), (168, 134, 246), (60, 52, 136), (80, 44, 170)
+INK, SOFT, WHITE, AMB, RED, GRN = (240, 238, 255), (150, 150, 205), (255, 255, 255), (245, 166, 35), (240, 84, 110), (40, 190, 125)
+DK, CARD, ACCT = (22, 14, 62), (26, 22, 74), (196, 170, 255)
 TEAL, PINK, BLUE, ORG, YEL = (40, 190, 175), (240, 98, 146), (84, 130, 245), (255, 150, 80), (250, 205, 60)
 ACC = [ORG, PINK, TEAL, BLUE, YEL, P2]
 
@@ -202,7 +203,7 @@ def phone(img, x, y, w, h, kind="feed", t=0, seed=0, dim=False, icon=None, tilt=
     d.rounded_rectangle((ox + 8, oy + 18, ox + w + 8, oy + h + 18), int(w * .13), fill=P + (60,))
     lay = lay.filter(ImageFilter.GaussianBlur(14))
     d = ImageDraw.Draw(lay)
-    d.rounded_rectangle((ox, oy, ox + w, oy + h), int(w * .13), fill=INK + (255,))
+    d.rounded_rectangle((ox, oy, ox + w, oy + h), int(w * .13), fill=DK + (255,), outline=(90, 80, 170, 255), width=3)
     sx, sy, sw, sh = ox + 12, oy + 14, w - 24, h - 28
     d.rounded_rectangle((sx, sy, sx + sw, sy + sh), int(w * .1), fill=(250, 248, 255, 255))
     d.rounded_rectangle((ox + w * .36, oy + 6, ox + w * .64, oy + 12), 3, fill=(90, 80, 130, 255))
@@ -277,7 +278,7 @@ def slab(img, cx, y, w, hh, col, lab, fs=42, ic_k=None):
         put(img, ic_k, cx - w / 2 + 60, y + dy + hh / 2, 64, WHITE, col)
 
 
-def tiles(img, s, cx, cy, tw, th, fs, col=INK, fg=WHITE, p=1.0, gap=10):
+def tiles(img, s, cx, cy, tw, th, fs, col=YEL, fg=DK, p=1.0, gap=10):
     n = len(s)
     x0 = cx - (n * tw + (n - 1) * gap) / 2
     for i, ch in enumerate(s):
@@ -300,7 +301,7 @@ def burst(img, cx, cy, r1, r2, n, fill, ang=0.0):
         r = r1 if i % 2 == 0 else r2
         a = ang + i * math.pi / n
         pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
-    ImageDraw.Draw(img).polygon(pts, fill=fill + (255,), outline=INK + (255,))
+    ImageDraw.Draw(img).polygon(pts, fill=fill + (255,), outline=DK + (255,))
 
 
 def title_chip(img, s, y=290, u=1):
@@ -331,7 +332,7 @@ def install(S):
             put(img, cx[i], 560, sz * .5, WHITE, c, ) if False else img.alpha_composite(ic(pick_icon(it, i + s.day), int(sz * .5), WHITE, c), (int(cx[i] - sz * .25), int(560 - sz * .25)))
             panel(img, cx[i] - 126 - 0, 410 - 4, 0, 0)
             ImageDraw.Draw(img).ellipse((cx[i] - 140, 420 - 50, cx[i] - 90, 420), fill=INK + (255,)) if False else None
-            ImageDraw.Draw(img).ellipse((cx[i] + sz // 2 - 46, 560 - sz // 2 - 14, cx[i] + sz // 2 + 12, 560 - sz // 2 + 44), fill=INK + (255,))
+            ImageDraw.Draw(img).ellipse((cx[i] + sz // 2 - 46, 560 - sz // 2 - 14, cx[i] + sz // 2 + 12, 560 - sz // 2 + 44), fill=P + (255,))
             text(img, (cx[i] + sz // 2 - 17, 560 - sz // 2 + 15), str(i + 1), F(34), WHITE, "mm", shadow=False)
             item_text(img, it, cx[i], 790 + 4, 290, 36, INK, "mm", 3, int(255 * min(1, p * 2)))
             if i < 2:
@@ -339,7 +340,7 @@ def install(S):
 
     def st_stack(s, img, u, t, d):
         title_chip(img, d["title"], 290, u)
-        cols = [P, (140, 96, 226), (180, 140, 240)]
+        cols = [P, (150, 104, 236), (96, 72, 190)]
         its = d["items"][:3]
         for k in range(len(its)):
             i = len(its) - 1 - k           # bottom slab first
@@ -350,10 +351,10 @@ def install(S):
             slab(img, 480, y, 640, 120, cols[i], its[i], 40 if len(its[i]) < 22 else 32, pick_icon(its[i], i))
 
     def st_check(s, img, u, t, d):
-        card(img, 110, 270, 860, 760, 44, fill=WHITE, outline=P)
+        card(img, 110, 270, 860, 760, 44, fill=CARD, outline=P)
         panel(img, 110, 270, 860, 130, 44, fill=YEL + (255,))
         ImageDraw.Draw(img).rectangle((110, 340, 970, 400), fill=YEL + (255,))
-        text(img, (540, 335), d["title"], F(44), INK, "mm", shadow=False)
+        text(img, (540, 335), d["title"], F(44), DK, "mm", shadow=False)
         for i, it in enumerate(d["items"][:3]):
             y = 470 + i * 175
             p = ease(u * 3.4 - i * .8)
@@ -363,7 +364,7 @@ def install(S):
                 dd.line((168, y + 48, 190, y + 70), fill=GRN + (255,), width=14)
                 dd.line((190, y + 70, 224, y + 20), fill=GRN + (255,), width=14)
             item_text(img, it, 280, y + 45, 520, 42, INK if p > 0 else SOFT, "lm", 2)
-            put(img, 900, y + 45, 70, P2, WHITE) if False else img.alpha_composite(ic(pick_icon(it, i), 64, P2, WHITE), (868, y + 14))
+            put(img, 900, y + 45, 70, P2, WHITE) if False else img.alpha_composite(ic(pick_icon(it, i), 64, P2, CARD), (868, y + 14))
 
     def st_orbit(s, img, u, t, d):
         title_chip(img, d["title"], 290, u)
@@ -380,7 +381,7 @@ def install(S):
             ImageDraw.Draw(img).ellipse((x + (hub[0] - x) * q - 13, y + (hub[1] - y) * q - 13, x + (hub[0] - x) * q + 13, y + (hub[1] - y) * q + 13), fill=AMB + (255,))
             c = ACC[(s.day + i) % len(ACC)]
             w = 400
-            card(img, x - w / 2, y - 62, w, 124, 62, fill=WHITE, outline=c)
+            card(img, x - w / 2, y - 62, w, 124, 62, fill=CARD, outline=c)
             ImageDraw.Draw(img).ellipse((x - w / 2 + 10, y - 52, x - w / 2 + 114, y + 52), fill=c + (255,))
             img.alpha_composite(ic(pick_icon(it, i + s.day), 60, WHITE, c), (int(x - w / 2 + 32), int(y - 30)))
             item_text(img, it, x - w / 2 + 130, y, w - 150, 30, INK, "lm", 2)
@@ -432,7 +433,7 @@ def install(S):
             phone(img, x, 340 + (1 - p) * 160, 300, 520, "video" if good else "feed", t, s.day + side * 2, dim=not good, icon=pick_icon(title, side))
             put(img, x + 150, 905, 70, WHITE, WHITE) if False else img.alpha_composite(ic("check" if good else "cross", 70), (x + 115, 880))
             item_text(img, items[0], x + 150, 1010, 440, 32, INK, "mm", 2)
-        chip(img, 540, 600, "VS", AMB, INK, 40, 22)
+        chip(img, 540, 600, "VS", AMB, DK, 40, 22)
 
     def cm_coins(s, img, u, t, d):
         pr = ease(u * 2.4)
@@ -440,12 +441,12 @@ def install(S):
             cx = 290 + side * 500
             chip(img, cx, 290, title, P if good else (170, 160, 190), WHITE, 34, 28)
             n = 9 if good else 3
-            card(img, cx - 220, 350, 440, 480, 40, fill=(255, 251, 240), outline=AMB if good else PL)
+            card(img, cx - 220, 350, 440, 480, 40, fill=CARD, outline=AMB if good else (70, 62, 150))
             coins(img, cx, 760, n, 1.0, pr if good else min(1, pr * 1.4))
-            img.alpha_composite(ic("chart" if good else "clock", 80, P2, (255, 251, 240)), (cx - 40, 380))
+            img.alpha_composite(ic("chart" if good else "clock", 80, P2, CARD), (cx - 40, 380))
             item_text(img, items[0], cx, 900, 430, 32, INK, "mm", 2)
             item_text(img, items[1], cx, 985, 430, 32, SOFT if not good else P, "mm", 2)
-        chip(img, 540, 590, "VS", AMB, INK, 36, 20)
+        chip(img, 540, 590, "VS", AMB, DK, 36, 20)
 
     def cm_vs(s, img, u, t, d):
         for side, (title, items, good) in enumerate(((d["left"], d["left_items"], False), (d["right"], d["right_items"], True))):
@@ -458,12 +459,12 @@ def install(S):
             glow(img, cx, 430, 200, c, 80)
             ImageDraw.Draw(img).ellipse((cx - r, 430 - r, cx + r, 430 + r), fill=c + (255,), outline=WHITE + (255,), width=8)
             img.alpha_composite(ic(pick_icon(title, side + s.day), int(r * 1.1), WHITE, c), (cx - int(r * .55), 430 - int(r * .55)))
-            text(img, (cx, 620), title, F(40), P if good else INK, "mm", shadow=False)
+            text(img, (cx, 620), title, F(40), ACCT if good else INK, "mm", shadow=False)
             for k, it in enumerate(items[:2]):
                 y = 690 + k * 150
                 card(img, cx - 230, y, 460, 124, 34, outline=c)
                 item_text(img, it, cx, y + 62, 400, 32, INK, "mm", 2)
-        chip(img, 540, 430, "VS", AMB, INK, 44, 24)
+        chip(img, 540, 430, "VS", AMB, DK, 44, 24)
 
     def cm_gauge(s, img, u, t, d):
         cx, cy, R = 540, 640, 330
@@ -471,8 +472,8 @@ def install(S):
         for k, c in enumerate((RED, AMB, GRN)):
             dd.arc((cx - R, cy - R, cx + R, cy + R), 180 + k * 60, 240 + k * 60, fill=c + (255,), width=64)
         a = math.radians(180 + 180 * ease(u * 1.7))
-        dd.line((cx, cy, cx + (R - 40) * math.cos(a), cy + (R - 40) * math.sin(a)), fill=INK + (255,), width=16)
-        dd.ellipse((cx - 36, cy - 36, cx + 36, cy + 36), fill=INK + (255,))
+        dd.line((cx, cy, cx + (R - 40) * math.cos(a), cy + (R - 40) * math.sin(a)), fill=WHITE + (255,), width=16)
+        dd.ellipse((cx - 36, cy - 36, cx + 36, cy + 36), fill=WHITE + (255,))
         chip(img, 250, 800, d["left"], RED, WHITE, 32, 24); chip(img, 830, 800, d["right"], GRN, WHITE, 32, 24)
         item_text(img, d["left_items"][0], 250, 900, 420, 32, INK, "mm", 2)
         item_text(img, d["right_items"][0], 830, 900, 420, 32, INK, "mm", 2)
@@ -502,7 +503,7 @@ def install(S):
         cx, cy = 540, 640
         for k, r in enumerate((300, 210, 120)):
             rr = r * (1 + .02 * math.sin(t * 3 - k))
-            ImageDraw.Draw(img).ellipse((cx - rr, cy - rr, cx + rr, cy + rr), outline=P2 + (255,), width=6, fill=(PL if k % 2 == 0 else WHITE) + (255,))
+            ImageDraw.Draw(img).ellipse((cx - rr, cy - rr, cx + rr, cy + rr), outline=P2 + (255,), width=6, fill=(PL if k % 2 == 0 else CARD) + (255,))
         for i in range(7):
             a = i * 2 * math.pi / 7 + .5
             r = 255 if i % 2 else 170
@@ -512,7 +513,7 @@ def install(S):
                 q = ease((u - .3) * 2.2)
                 x, y = x + (cx - x) * q * .8, y + (cy - y) * q * .8
             avatar(img, x, y, 36, AMB if hit else P2, RED if hit else None)
-        put(img, cx, cy, 120, RED, WHITE) if False else img.alpha_composite(ic("target", 110, P, WHITE), (cx - 55, cy - 55))
+        put(img, cx, cy, 120, RED, WHITE) if False else img.alpha_composite(ic("target", 110, P, CARD), (cx - 55, cy - 55))
         item_text(img, d["sub"], 540, 1010, 880, 46, INK, "mm", 2, int(255 * ease((u - .15) * 4)))
 
     def kc_board(s, img, u, t, d):
@@ -525,13 +526,13 @@ def install(S):
         for ri, rw in enumerate(rows):
             n = max(len(rw), 1)
             tw = min(110, int(900 / n) - 10)
-            tiles(img, rw, 540, 440 + ri * 200, tw, int(tw * 1.4), int(tw * .95), INK, WHITE, u, 10)
+            tiles(img, rw, 540, 440 + ri * 200, tw, int(tw * 1.4), int(tw * .95), YEL, DK, u, 10)
         card(img, 80, 440 + (len(rows)) * 190, 920, 230, 40)
         item_text(img, d["sub"], 540, 440 + len(rows) * 190 + 115, 820, 50, INK, "mm", 2, int(255 * ease((u - .25) * 4)))
-        put(img, 900, 330, 90, P2, WHITE) if False else img.alpha_composite(ic(pick_icon(d["word"], s.day), 90, P2, WHITE), (860, 250))
+        put(img, 900, 330, 90, P2, WHITE) if False else img.alpha_composite(ic(pick_icon(d["word"], s.day), 90, P2, CARD), (860, 250))
 
     def kc_phone(s, img, u, t, d):
-        text(img, (540, 320), d["word"], F(100 if len(d["word"]) < 11 else 70), P, "mm", shadow=False, alpha=int(255 * ease(u * 5)))
+        text(img, (540, 320), d["word"], F(100 if len(d["word"]) < 11 else 70), ACCT, "mm", shadow=False, alpha=int(255 * ease(u * 5)))
         phone(img, 390, 410, 300, 540, "video", t, s.day + 3, icon=pick_icon(d["word"], s.day))
         for i in range(4):
             a = t * .8 + i * math.pi / 2
@@ -553,15 +554,15 @@ def install(S):
         while lay2.textlength(w, font=f) > 600:
             f = F(f.size - 10)
         for i, ln in enumerate(wrap(w, f, 600)[:2]):
-            lay2.text((365, 250 + i * (f.size + 10) - (0 if len(wrap(w, f, 600)) < 2 else f.size // 2)), ln, font=f, fill=INK + (255,), anchor="mm")
+            lay2.text((365, 250 + i * (f.size + 10) - (0 if len(wrap(w, f, 600)) < 2 else f.size // 2)), ln, font=f, fill=DK + (255,), anchor="mm")
         lay2.line((120, 470, 620, 470), fill=AMB + (255,), width=8)
         for i, ln in enumerate(wrap(d["sub"], F(40, False), 560)[:3]):
-            lay2.text((365, 520 + i * 52), ln, font=F(40, False), fill=INK + (255,), anchor="mm")
+            lay2.text((365, 520 + i * 52), ln, font=F(40, False), fill=DK + (255,), anchor="mm")
         lay = lay.rotate(-5 + 2 * math.sin(t * 1.5), resample=Image.BICUBIC)
         sc = back(u * 4)
         lay = lay.resize((int(760 * min(sc, 1.04)), int(700 * min(sc, 1.04))), Image.LANCZOS)
         img.alpha_composite(lay, (540 - lay.width // 2, 250))
-        img.alpha_composite(ic(pick_icon(w, s.day), 150, P, WHITE), (810, 190)) if False else None
+        img.alpha_composite(ic(pick_icon(w, s.day), 150, P, CARD), (810, 190)) if False else None
 
     def kc_burst(s, img, u, t, d):
         r = int(380 * back(u * 3))
@@ -572,11 +573,11 @@ def install(S):
             f = F(f.size - 8)
         ls = wrap(w, f, 560)[:2]
         for i, ln in enumerate(ls):
-            text(img, (540, 620 + (i - (len(ls) - 1) / 2) * (f.size + 8)), ln, f, INK, "mm", shadow=False, alpha=int(255 * ease(u * 5)))
+            text(img, (540, 620 + (i - (len(ls) - 1) / 2) * (f.size + 8)), ln, f, DK, "mm", shadow=False, alpha=int(255 * ease(u * 5)))
         for i in range(4):
             a = t + i * 1.57
             x, y = 540 + 460 * math.cos(a), 620 + 330 * math.sin(a)
-            img.alpha_composite(ic(CYC[(i + s.day) % len(CYC)], 70, ACC[(i + s.day) % 6], WHITE), (int(x - 35), int(y - 35)))
+            img.alpha_composite(ic(CYC[(i + s.day) % len(CYC)], 70, ACC[(i + s.day) % 6], CARD), (int(x - 35), int(y - 35)))
         item_text(img, d["sub"], 540, 1030, 900, 44, INK, "mm", 2, int(255 * ease((u - .2) * 4)))
 
     # ---------- myth
@@ -594,11 +595,11 @@ def install(S):
                 dd.line((930, 380, 930 - 780 * (q - .5) * 2, 640), fill=RED + (255,), width=18)
         p = ease((u - .4) * 3)
         if p > 0:
-            panel(img, 60, 790 + (1 - p) * 200, 960, 200, 100, fill=YEL + (255,), outline=INK + (255,), ow=4)
-            item_text(img, d["truth"], 540, 890 + (1 - p) * 200, 860, 56, INK, "mm", 2)
+            panel(img, 60, 790 + (1 - p) * 200, 960, 200, 100, fill=YEL + (255,), outline=DK + (255,), ow=4)
+            item_text(img, d["truth"], 540, 890 + (1 - p) * 200, 860, 56, DK, "mm", 2)
 
     def my_error(s, img, u, t, d):
-        card(img, 70, 260, 940, 440, 36, fill=WHITE, outline=RED)
+        card(img, 70, 260, 940, 440, 36, fill=CARD, outline=RED)
         panel(img, 70, 260, 940, 80, 36, fill=(255, 226, 232, 255))
         for i, c in enumerate((RED, AMB, GRN)):
             ImageDraw.Draw(img).ellipse((106 + i * 44, 286, 130 + i * 44, 310), fill=c + (255,))
@@ -621,7 +622,7 @@ def install(S):
         dd = ImageDraw.Draw(img)
         panel(img, 262, 264, 556, 110, 50, fill=P + (255,))
         dd.ellipse((290, 284, 350, 344), fill=WHITE + (255,))
-        img.alpha_composite(ic("person", 40, P, WHITE), (300, 296))
+        img.alpha_composite(ic("person", 40, P, CARD), (300, 296))
         text(img, (370, 310), "Customer", F(34), WHITE, "lm", shadow=False)
         y, f = 410, F(34, False)
         for i, (who, m) in enumerate(d["msgs"][:3]):
@@ -635,17 +636,17 @@ def install(S):
             bh = 30 + 46 * len(ls)
             bw = int(max(dd.textlength(l, font=f) for l in ls) + 44)
             x = 800 - bw if mine else 284
-            panel(img, x, y, bw, bh, 30, fill=(P if mine else (236, 232, 244)) + (255,))
+            panel(img, x, y, bw, bh, 30, fill=(P if mine else (62, 54, 138)) + (255,))
             for k, l in enumerate(ls):
-                text(img, (x + 22, y + 16 + 46 * k), l, f, WHITE if mine else INK, "la", shadow=False)
+                text(img, (x + 22, y + 16 + 46 * k), l, f, WHITE, "la", shadow=False)
             y += bh + 24
         put(img, 900, 330, 100, P, WHITE) if False else None
-        img.alpha_composite(ic("heart", 90, PINK, WHITE), (870, 270 + int(10 * math.sin(t * 3))))
+        img.alpha_composite(ic("heart", 90, PINK, CARD), (870, 270 + int(10 * math.sin(t * 3))))
 
     # ---------- funnel
     def fn_layers(s, img, u, t, d):
         its = d["steps"][:3]
-        cols = [(190, 160, 245), P2, P]
+        cols = [(96, 72, 190), P2, P]
         for k in range(len(its)):
             i = len(its) - 1 - k
             p = ease(u * 3.2 - k * .7)
@@ -665,9 +666,9 @@ def install(S):
             p = ease(u * 3.2 - k * .6)
             if p <= 0:
                 continue
-            c = [(190, 160, 245), P2, P][k]
+            c = [(96, 72, 190), P2, P][k]
             dd.polygon([(430 - w0 / 2, y0), (430 + w0 / 2, y0), (430 + w1 / 2, y1), (430 - w1 / 2, y1)], fill=c + (255,))
-            text(img, (430, (y0 + y1) / 2), its[k], F(40), INK if k == 0 else WHITE, "mm", shadow=False)
+            text(img, (430, (y0 + y1) / 2), its[k], F(40), WHITE, "mm", shadow=False)
             img.alpha_composite(ic(pick_icon(its[k], k), 70, P if k == 0 else WHITE, c), (int(840 + 20), int((y0 + y1) / 2 - 35)))
         rg = random.Random(s.day)
         for i in range(14):
@@ -715,7 +716,7 @@ def install(S):
         for i, (x, y) in enumerate(((560, 780), (960, 1000))):
             r = 50 + 6 * math.sin(t * 4 + i)
             ImageDraw.Draw(img).ellipse((x - r, y - r, x + r, y + r), fill=AMB + (255,))
-            text(img, (x, y + 2), "?", F(66), INK, "mm", shadow=False)
+            text(img, (x, y + 2), "?", F(66), DK, "mm", shadow=False)
         s.char(img, t, 290, 1480, 660, s.mood, ease(u * 5))
 
     def q_scroll(s, img, u, t, d):
@@ -726,13 +727,13 @@ def install(S):
             if y < 560 or y > 1300:
                 continue
             c = ACC[(i + s.day) % len(ACC)]
-            card(img, 120, y, 840, 280, 40, fill=WHITE, outline=PL)
+            card(img, 120, y, 840, 280, 40, fill=CARD, outline=PL)
             panel(img, 150, y + 30, 340, 220, 28, fill=c + (255,))
             img.alpha_composite(ic(CYC[(i + s.day) % len(CYC)], 110, WHITE, c), (265, int(y + 85)))
             for k in range(3):
                 ImageDraw.Draw(img).rounded_rectangle((520, y + 50 + k * 64, 920 - k * 90, y + 80 + k * 64), 15, fill=PL + (255,))
         chip(img, 880, 700, "STOP!", RED, WHITE, 40, 30)
-        s.char(img, t, 540, 1700, 380, s.mood, ease(u * 5))
+        s.char(img, t, 540, 1480, 340, s.mood, ease(u * 5))
 
     def q_search(s, img, u, t, d):
         q_common(s, img, u, t, d)
@@ -743,18 +744,18 @@ def install(S):
         text(img, (540, 842), "?", F(190), AMB, "mm", shadow=False)
         for i in range(3):
             a = t * .9 + i * 2.1
-            img.alpha_composite(ic(CYC[(i + s.day) % len(CYC)], 80, ACC[(i + s.day) % 6], WHITE), (int(540 + 400 * math.cos(a) - 40), int(840 + 150 * math.sin(a) - 40)))
-        s.char(img, t, 540, 1700, 380, s.mood, ease(u * 5))
+            img.alpha_composite(ic(CYC[(i + s.day) % len(CYC)], 80, ACC[(i + s.day) % 6], CARD), (int(540 + 400 * math.cos(a) - 40), int(840 + 150 * math.sin(a) - 40)))
+        s.char(img, t, 540, 1480, 340, s.mood, ease(u * 5))
 
     # ---------- day cards
     def dc_board(s, img, u, t, d):
         n = d["day"]
-        tiles(img, "DAY" if n else "30", 540, 420, 150, 210, 150, INK, WHITE, u * 1.3, 14)
+        tiles(img, "DAY" if n else "30", 540, 420, 150, 210, 150, YEL, DK, u * 1.3, 14)
         tiles(img, f"{n:02d}" if n else "DAYS", 540, 670, 190 if n else 110, 250 if n else 170, 190 if n else 110, P, WHITE, u * 1.3 - .2, 14)
         text(img, (540, 870), "of 30" if n else "30 REELS", F(46, False), INK, "mm", shadow=False)
         for i, ln in enumerate(wrap(d["title"], F(60), 940)[:2]):
             text(img, (540, 960 + i * 76), ln, F(60), P, "mm", shadow=False, alpha=int(255 * ease(u * 4)))
-        s.char(img, t, 540, 1560, 420, s.mood, ease(u * 5))
+        s.char(img, t, 540, 1400, 330, s.mood, ease(u * 5))
 
     def dc_grid(s, img, u, t, d):
         n = d["day"]
@@ -770,7 +771,7 @@ def install(S):
         text(img, (540, 1010), f"DAY {n:02d}" if n else "30 DAYS • 30 REELS", F(80), P, "mm", shadow=False)
         for i, ln in enumerate(wrap(d["title"], F(52), 940)[:1]):
             text(img, (540, 1090), ln, F(52), INK, "mm", shadow=False)
-        s.char(img, t, 540, 1560, 360, s.mood, ease(u * 5))
+        s.char(img, t, 540, 1400, 330, s.mood, ease(u * 5))
 
     def dc_calendar(s, img, u, t, d):
         n = d["day"]
@@ -779,35 +780,35 @@ def install(S):
         panel(img, 190, 270, 700, 150, 50, fill=P + (255,))
         ImageDraw.Draw(img).rectangle((190, 360, 890, 420), fill=P + (255,))
         for x in (300, 780):
-            ImageDraw.Draw(img).rounded_rectangle((x - 14, 240, x + 14, 310), 12, fill=INK + (255,))
+            ImageDraw.Draw(img).rounded_rectangle((x - 14, 240, x + 14, 310), 12, fill=WHITE + (255,))
         text(img, (540, 345), "30 DAYS • 30 REELS" if not n else "LEAD MASTERCLASS", F(34), WHITE, "mm", shadow=False)
         f = F(int(300 * min(max(p, .3), 1.05)))
         text(img, (540, 640), f"{n:02d}" if n else "30", f, P, "mm", shadow=False)
         text(img, (540, 840), "DAY" if n else "REELS", F(70), AMB, "mm", shadow=False)
         for i, ln in enumerate(wrap(d["title"], F(60), 940)[:2]):
             text(img, (540, 990 + i * 74), ln, F(60), INK, "mm", shadow=False, alpha=int(255 * ease(u * 4)))
-        s.char(img, t, 540, 1580, 380, s.mood, ease(u * 5))
+        s.char(img, t, 540, 1400, 330, s.mood, ease(u * 5))
 
     def dc_block(s, img, u, t, d):
         n = d["day"]
         big = f"DAY {n:02d}" if n else "INTRO"
         f = F(int(210 * min(1, .5 + back(u * 3) * .5)))
         for k in range(14, 0, -2):
-            text(img, (540 + k, 470 + k), big, f, P2 if k > 2 else PD, "mm", shadow=False)
+            text(img, (540 + k, 470 + k), big, f, PD if k > 2 else P, "mm", shadow=False)
         text(img, (540, 470), big, f, WHITE, "mm", shadow=False)
         text(img, (540 + 3, 470 + 3), big, f, PD, "mm", shadow=False, alpha=0)
-        chip(img, 540, 690, "LEARNING LEAD GENERATION", AMB, INK, 34, 34)
+        chip(img, 540, 690, "LEARNING LEAD GENERATION", AMB, DK, 34, 34)
         for i, ln in enumerate(wrap(d["title"], F(72), 940)[:2]):
             text(img, (540, 840 + i * 92), ln, F(72), INK, "mm", shadow=False, alpha=int(255 * ease(u * 4)))
-        img.alpha_composite(ic(pick_icon(d["title"], s.day), 150, P, WHITE), (880, 270)) if False else None
-        s.char(img, t, 540, 1580, 440, s.mood, ease(u * 5))
+        img.alpha_composite(ic(pick_icon(d["title"], s.day), 150, P, CARD), (880, 270)) if False else None
+        s.char(img, t, 540, 1400, 330, s.mood, ease(u * 5))
 
     # ---------- task
     def tk_notepad(s, img, u, t, d):
-        card(img, 130, 260, 820, 780, 40, fill=WHITE, outline=P)
+        card(img, 130, 260, 820, 780, 40, fill=CARD, outline=P)
         panel(img, 130, 260, 820, 130, 40, fill=YEL + (255,))
         ImageDraw.Draw(img).rectangle((130, 340, 950, 390), fill=YEL + (255,))
-        text(img, (540, 325), "AAJ KA TASK", F(54), INK, "mm", shadow=False)
+        text(img, (540, 325), "AAJ KA TASK", F(54), DK, "mm", shadow=False)
         for i in range(3):
             y = 460 + i * 150
             ImageDraw.Draw(img).rounded_rectangle((180, y, 250, y + 70), 14, outline=P + (255,), width=6)
@@ -826,33 +827,33 @@ def install(S):
         ls = wrap(d["task"], F(38, False), 740)[:3]
         for i, l in enumerate(ls):
             text(img, (540, 1010 + (i - 1) * 0), "", F(10), INK) if False else None
-        card(img, 80, 1060, 920, 40 + 50 * len(ls), 34, fill=(255, 251, 240), outline=AMB)
+        card(img, 80, 1060, 920, 40 + 50 * len(ls), 34, fill=CARD, outline=AMB)
         for i, l in enumerate(ls):
             text(img, (540, 1080 + 25 + i * 50), l, F(38, False), INK, "mm", shadow=False, alpha=int(255 * ease(u * 4)))
 
     def tk_comment(s, img, u, t, d):
         card(img, 80, 260, 920, 430, 44, outline=P)
-        text(img, (540, 330), "AAJ KA TASK", F(46), P, "mm", shadow=False)
+        text(img, (540, 330), "AAJ KA TASK", F(46), ACCT, "mm", shadow=False)
         for i, l in enumerate(wrap(d["task"], F(40, False), 820)[:5]):
             text(img, (540, 410 + i * 54), l, F(40, False), INK, "mm", shadow=False, alpha=int(255 * ease(u * 4)))
-        card(img, 100, 820, 880, 130, 65, fill=WHITE, outline=P)
-        img.alpha_composite(ic("person", 70, P2, WHITE), (130, 850))
+        card(img, 100, 820, 880, 130, 65, fill=CARD, outline=P)
+        img.alpha_composite(ic("person", 70, P2, CARD), (130, 850))
         typed = "DONE"[:int(ease((u - .4) * 2.5) * 4 + .5)]
         text(img, (240, 885), typed + ("|" if int(t * 2) % 2 else ""), F(60), INK, "lm", shadow=False)
         chip(img, 850, 885, "POST", P, WHITE, 30, 26)
-        text(img, (540, 1010), "Comment karo: DONE", F(40), P, "mm", shadow=False)
+        text(img, (540, 1010), "Comment karo: DONE", F(40), ACCT, "mm", shadow=False)
 
     def tk_save(s, img, u, t, d):
         card(img, 130, 260, 820, 600, 44, outline=P)
-        text(img, (540, 330), "AAJ KA TASK", F(46), P, "mm", shadow=False)
+        text(img, (540, 330), "AAJ KA TASK", F(46), ACCT, "mm", shadow=False)
         for i, l in enumerate(wrap(d["task"], F(42, False), 720)[:5]):
             text(img, (540, 420 + i * 60), l, F(42, False), INK, "mm", shadow=False, alpha=int(255 * ease(u * 4)))
         q = back((u - .4) * 3)
         if q > 0:
             sz = int(220 * min(q, 1.1))
-            img.alpha_composite(ic("bookmark", sz, AMB, WHITE), (540 - sz // 2, 900))
+            img.alpha_composite(ic("bookmark", sz, AMB, CARD), (540 - sz // 2, 900))
         chip(img, 540, 1160, "SAVE THIS REEL", P, WHITE, 40, 40) if False else None
-        text(img, (540, 1135), "Reel ko SAVE karo", F(46), P, "mm", shadow=False)
+        text(img, (540, 1135), "Reel ko SAVE karo", F(46), ACCT, "mm", shadow=False)
 
     # ---------- teaser
     def te_clock(s, img, u, t, d):
@@ -863,14 +864,14 @@ def install(S):
         dd.ellipse((cx - R, cy - R, cx + R, cy + R), fill=WHITE + (255,), outline=P + (255,), width=14)
         for k in range(12):
             a = k * math.pi / 6
-            dd.line((cx + (R - 30) * math.cos(a), cy + (R - 30) * math.sin(a), cx + (R - 8) * math.cos(a), cy + (R - 8) * math.sin(a)), fill=INK + (255,), width=8)
+            dd.line((cx + (R - 30) * math.cos(a), cy + (R - 30) * math.sin(a), cx + (R - 8) * math.cos(a), cy + (R - 8) * math.sin(a)), fill=DK + (255,), width=8)
         a = t * 1.5
         dd.line((cx, cy, cx + 140 * math.cos(a), cy + 140 * math.sin(a)), fill=P + (255,), width=16)
         dd.line((cx, cy, cx + 90 * math.cos(a / 12), cy + 90 * math.sin(a / 12)), fill=AMB + (255,), width=20)
-        dd.ellipse((cx - 16, cy - 16, cx + 16, cy + 16), fill=INK + (255,))
+        dd.ellipse((cx - 16, cy - 16, cx + 16, cy + 16), fill=DK + (255,))
         text(img, (540, 900), (f"KAL: DAY {n:02d}" if n else "NAYE TOPICS JALD"), F(62), INK, "mm", shadow=False)
         if d.get("when"):
-            chip(img, 540, 1000, d["when"], PL, P, 40, 36)
+            chip(img, 540, 1000, d["when"], PL, ACCT, 40, 36)
         sc = 1 + .05 * math.sin(t * 6)
         chip(img, 540, 1130, "✓ FOLLOW KARO" if False else "FOLLOW KARO", P, WHITE, int(46 * sc), 44)
         text(img, (540, 1240), f"Comment: {'DAY ' + str(n) if n else 'DONE'}", F(40), INK, "mm", shadow=False)
@@ -886,7 +887,7 @@ def install(S):
         img.alpha_composite(ic("share", 110, WHITE, P2), (485, 560)) if False else None
         chip(img, 540, 1010, "SHARE THIS REEL", P, WHITE, 44, 44, icon="share")
         text(img, (540, 1110), "Ek dost ko bhejo jise yeh chahiye", F(36, False), INK, "mm", shadow=False)
-        text(img, (540, 1180), f"Comment: {'DAY ' + str(n) if n else 'DONE'}", F(40), P, "mm", shadow=False)
+        text(img, (540, 1180), f"Comment: {'DAY ' + str(n) if n else 'DONE'}", F(40), ACCT, "mm", shadow=False)
 
     S.SC2 = {("steps", "flow"): st_flow, ("steps", "stack"): st_stack, ("steps", "check"): st_check, ("steps", "orbit"): st_orbit, ("steps", "phone"): st_phone, ("steps", "ladder"): st_ladder,
              ("compare", "phones"): cm_phones, ("compare", "coins"): cm_coins, ("compare", "vs"): cm_vs, ("compare", "gauge"): cm_gauge,

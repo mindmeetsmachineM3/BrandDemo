@@ -14,9 +14,9 @@ SERIES = "30 Days 30 Reels"
 TOPIC = "Lead Generation Masterclass"
 
 DAYS = [
- {"day": 0, "title": "30 Days 30 Reels", "hook": "Lead generation seekhna hai, par samajh nahi aata ki shuruat kahan se karein?", "scenes": [
-   K("30 DAYS", "30 chhoti reels, ek skill: lead generation", "Is series mein hum tees din, tees chhoti reels mein lead generation ko bilkul shuru se seekhenge. Ek skill, roz ek chhota step."),
-   S("WHAT WE WILL LEARN", ["Audience, offer, profile", "DM, WhatsApp, follow-up", "Tracking aur ads ki basics"], "Hum seekhenge audience aur offer, profile aur content, DM aur WhatsApp, follow-up, tracking, aur ads ki basics."),
+ {"day": 0, "title": "30 Days 30 Reels", "hook": "Kisi business ko grow karna hai, par bina ads ke leads kahan se laayein?", "scenes": [
+   K("30 DAYS", "Bina ads ke business growth", "Is series mein hum tees din, tees chhoti reels mein dekhenge ki lead generation se kisi bhi business ko bina ads ke kaise grow kar sakte hain. Roz ek chhota step."),
+   S("WHAT WE WILL LEARN", ["Audience, offer, profile", "DM, WhatsApp, follow-up", "Tracking aur growth ki basics"], "Hum seekhenge audience aur offer, profile aur content, DM aur WhatsApp, follow-up, tracking, aur growth ki basics."),
    M("Ek din mein sab seekh lo", "Roz ek chhota step", "Yeh koi jaadu ya overnight success ki kahani nahi hai. Har reel mein ek concept, ek example, aur ek chhota task hoga.")],
    "task": "Is series ko save karo. Aur comment mein batao ki aap kis business ke liye leads chahte ho."},
  {"day": 1, "title": "Lead kya hota hai?", "hook": "Followers aur leads mein kya fark hai? Zyadatar log yahin confuse ho jaate hain.", "scenes": [
@@ -129,26 +129,26 @@ DAYS = [
    M("Lamba form, zyada jaankari", "Chhota form, zyada log", "Lamba form dekhkar log chhod dete hain. Baaki jaankari baat-cheet mein pooch sakte ho."),
    K("FORM", "Sirf zaroori jaankari", "Form ka kaam sirf baat shuru karwana hai. Poori kundli poochna nahi.")],
    "task": "Ek teen-field form ka draft likho."},
- {"day": 23, "title": "Meta Ads ki sachchai", "hook": "Kya Meta Ads chalane se leads turant aa jaate hain? Sach kuch aur hai.", "scenes": [
-   M("Ads chalao, leads aa jayenge", "Ads ek test hai", "Ads kaam ki cheez hai par jaadu nahi. Pehle basics theek karo, phir chhota test karo."),
-   F(["Ad dikha", "Kuch logon ne dekha", "Kuch ne baat ki"], "Ads shuruaat karte hain", "Ads aapko logon tak pahunchate hain. Aage baat-cheet aur follow-up aapko hi sambhalna hota hai."),
-   K("PAID REACH", "Ads dikhaate hain, bechte nahi", "Ad sirf dikhne ka mauka deti hai. Offer, profile aur follow-up sahi na ho toh ad ka fayda kam hota hai.")],
-   "task": "Likho ki ads se aapko kya chahiye: messages, form leads, ya website visits."},
- {"day": 24, "title": "Ad ka goal chuno", "hook": "Ad chalane se pehle sabse zaroori sawaal: aap chahte kya ho?", "scenes": [
-   S("AD GOALS", ["Messages", "Lead form", "Website visit"], "Teen common goals hain. Messages, lead form, ya website visit. Ek ad ke liye ek hi goal chuno."),
-   V("MANY GOALS", ["Sab kuch chahiye", "Result samajh nahi aata"], "ONE GOAL", ["Ek clear goal", "Result naap sakte ho"], "Ek ad mein bahut saare goals rakhoge toh result samajh nahi aayega. Ek clear goal se result naapna aasaan hota hai."),
-   K("GOAL", "Ek ad, ek goal", "Pehle tay karo ki aapko kya chahiye, phir ad banao. Ulta karoge toh confusion hoga.")],
-   "task": "Apne business ke liye ek ad goal chuno."},
- {"day": 25, "title": "Ad ka text kaise ho", "hook": "Ad ka text kaisa ho jo log rukkar padhein?", "scenes": [
-   S("AD COPY", ["Ek problem", "Ek offer", "Ek CTA"], "Ad ke text mein teen cheezein rakho. Ek problem, ek offer, aur ek clear CTA."),
-   V("WEAK AD", ["Hamare saath judiye", "Best service"], "CLEAR AD", ["Leads nahi aa rahe?", "Ek free chat book karo"], "Weak ad mein koi problem ya offer nahi hoti. Clear ad seedha logon ki problem se shuru hoti hai."),
-   K("ONE MESSAGE", "Ek ad, ek baat", "Ek ad mein ek hi baat karo. Bahut kuch ek saath kehne se message kamzor ho jaata hai.")],
-   "task": "Ek ad ka text likho: problem, offer, aur CTA."},
- {"day": 26, "title": "Budget kaise soche", "hook": "Ads mein kitna kharch karein? Bade budget se shuru karna zaroori nahi.", "scenes": [
-   M("Bada budget, bada result", "Chhota test, seekhna", "Bada budget apne aap mein result ki guarantee nahi hota. Chhota test karke seekhna zyada samajhdaar hai."),
-   S("TEST RULES", ["Chhota budget", "Ek baar mein ek change", "Kuch din data dekho"], "Teen rules. Chhota budget rakho, ek baar mein sirf ek cheez badlo, aur kuch din ka data dekhkar decide karo."),
-   K("TEST", "Seekhne ke liye, daudne ke liye nahi", "Shuruat mein ad ka maksad seekhna hota hai. Tension wala budget kabhi mat lagao.")],
-   "task": "Tay karo ki aap kitna kharch bina tension ke kar sakte ho."},
+ {"day": 23, "title": "Google Maps se local leads", "hook": "Log apne shehar mein near me search karte hain. Kya aapka business wahan dikhta hai?", "scenes": [
+   S("MAPS PROFILE", ["Sahi naam aur category", "Phone aur timing", "Photos aur reviews"], "Google Maps profile mein teen cheezein poori rakho. Sahi naam aur category, phone aur timing, aur photos ke saath asli reviews."),
+   M("Sirf social media kaafi hai", "Search mein bhi dikho", "Bahut log pehle Google par search karte hain. Agar wahan aap nahi dikhte, toh ek mauka haath se nikal jaata hai."),
+   K("LOCAL SEARCH", "Log pehle search karte hain", "Local search ka matlab hai jab koi apne shehar mein kisi service ko dhoondta hai. Yahan sahi details bharosa banati hain.")],
+   "task": "Kisi ek local business ka naam Google Maps par search karo aur dekho ki details poori hain ya nahi."},
+ {"day": 24, "title": "Business ka audit", "hook": "Kisi business ke saath kaam shuru karne se pehle sabse pehle kya dekhna chahiye?", "scenes": [
+   S("QUICK AUDIT", ["Profile aur offer", "Leads kahan se aate hain", "Follow-up kaisa hai"], "Ek chhota audit teen cheezein dekhta hai. Profile aur offer, leads kahan se aate hain, aur follow-up kaisa hota hai."),
+   V("ANDAZA", ["Bina dekhe plan", "Galat jagah mehnat"], "AUDIT", ["Pehle haal dekho", "Phir chhota plan"], "Bina dekhe plan banana andaaza hota hai. Audit se pata chalta hai ki mehnat kahan lagani hai."),
+   K("AUDIT", "Pehle samjho, phir sudhaaro", "Audit ka matlab hai business ki abhi ki sthiti dekhna. Isse aap sahi jagah se shuruat karte ho.")],
+   "task": "Kisi ek business ka teen point ka audit likho: profile, offer, aur follow-up."},
+ {"day": 25, "title": "Proof aur case study", "hook": "Naye log kaam par bharosa kab karte hain? Jab unhe asli proof dikhta hai.", "scenes": [
+   S("PROOF TYPES", ["Customer ka feedback", "Kaam ka process", "Asli before aur after"], "Proof teen tarah ka ho sakta hai. Customer ka feedback, aapke kaam ka process, aur asli before aur after."),
+   M("Bade bade claims", "Sach aur chhota proof", "Bade claims se log shak karte hain. Chhota aur sachcha proof zyada bharosa banata hai."),
+   K("CASE STUDY", "Kya kiya, kya hua", "Case study mein sirf itna likho ki problem kya thi, aapne kya kiya, aur kya badla. Sab kuch sach hona chahiye.")],
+   "task": "Apne kisi asli kaam ka chhota summary likho: problem, kaam, aur result."},
+ {"day": 26, "title": "Business owner se baat", "hook": "Business owner se pehli meeting mein kya poochna chahiye?", "scenes": [
+   S("MEETING QUESTIONS", ["Kaun sa customer chahiye", "Abhi leads kaise aate hain", "Aapko kya result chahiye"], "Pehli meeting mein teen sawaal poochho. Kaun sa customer chahiye, abhi leads kaise aate hain, aur owner ko kya result chahiye."),
+   V("PITCH ONLY", ["Sirf apni baat", "Zaroorat nahi suni"], "LISTEN FIRST", ["Pehle sawaal", "Phir simple plan"], "Sirf apni baat karne se owner ki zaroorat chhoot jaati hai. Pehle suno, phir ek simple plan batao."),
+   K("LISTEN", "Pehle suno, phir suggest karo", "Achha lead generation expert pehle samajhta hai. Phir hi woh sahi tareeka suggest karta hai.")],
+   "task": "Business owner ke liye paanch sawaalon ki list banao."},
  {"day": 27, "title": "Numbers samjho", "hook": "Leads aa rahe hain, par kya woh sahi kharch par aa rahe hain? Numbers batate hain.", "scenes": [
    N("Example kharch", 1000, "Example leads", 10, "Example math: agar kharch hazaar hai aur das leads aaye, toh ek lead ka kharch sau hua. Isse cost per lead kehte hain."),
    S("KEY NUMBERS", ["Kharch", "Leads ki sankhya", "Cost per lead"], "Teen numbers yaad rakho. Kharch, leads ki sankhya, aur cost per lead, yaani kharch ko leads se bhaag do."),
@@ -165,10 +165,10 @@ DAYS = [
    K("REVIEW", "Chhoti si weekly aadat", "Review ke liye das minute kaafi hain. Bas apni sheet kholo aur teen sawaal ke jawab likho.")],
    "task": "Aaj ka weekly review likho: ek cheez jo chali aur ek jo nahi chali."},
  {"day": 30, "title": "30 din ka recap", "hook": "Tees din ho gaye. Ab sab kuch ek jagah dekhte hain.", "scenes": [
-   S("30 DAY RECAP", ["Audience, offer, profile", "Content, DM, follow-up", "Tracking aur ads basics"], "Humne seekha audience, offer aur profile. Phir content, DM aur follow-up. Aur end mein tracking aur ads ki basics."),
+   S("30 DAY RECAP", ["Audience, offer, profile", "Content, DM, follow-up", "Tracking aur growth basics"], "Humne seekha audience, offer aur profile. Phir content, DM aur follow-up. Aur end mein tracking aur growth ki basics."),
    K("CONSISTENCY", "Roz ka chhota kaam", "Lead generation ek din ka kaam nahi hai. Roz ka chhota kaam aur regular review hi aage le jaate hain."),
    M("Ek din mein sab ho jayega", "Roz ek chhota step", "Koi shortcut ya jaadu nahi hota. Sachchi mehnat, saaf message, aur samajhdaari se chalna hi tareeka hai.")],
    "task": "Agle tees din ka plan likho: har din ka ek chhota kaam."},
 ]
-HANDLE_TAGS = ["#LeadGeneration", "#DigitalMarketing", "#SalesTips", "#BusinessGrowth", "#LeadGenerationTips"]
-KEYWORDS = "Lead Generation, Lead Generation Tips, Digital Marketing, Digital Marketing for Beginners, Sales Tips, WhatsApp Marketing, Follow Up, Lead Tracking, Instagram Marketing, Business Growth, Network Marketing, Affiliate Marketing, Learn Lead Generation"
+HANDLE_TAGS = ["#LeadGeneration", "#BusinessGrowth", "#LocalBusiness", "#SalesTips", "#LeadGenerationTips"]
+KEYWORDS = "Lead Generation, Lead Generation Without Ads, Business Growth, Local Business Growth, Sales Tips, WhatsApp Marketing, Follow Up, Lead Tracking, Instagram Marketing, Learn Lead Generation"

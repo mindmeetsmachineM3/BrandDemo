@@ -19,3 +19,9 @@ Variables (ऐच्छिक): `LEADS_TIME` (उदा. `11:11`), `GEMINI_TTS_V
 - `viz.py`: explainer graphics library (phone mockups, coins, funnel/stack, target, dashboard, flip-board, gauge, notepad, calendar grid...). Har Day (0-30) la vegla variant combination milto (`viz.PLAN`), mhanje roj vegla disto.
 - Cover (`dayNN_cover.jpg`): series header, presenter, sticky note, "DAY nn / 30" chip, bold title, 4 icon cards.
 - Fakt FORMAT/style reference sarkha; text, illustrations, character ani handle sagle original ahet.
+
+## Presenter photo + expressions (NAVA)
+- Client chi photo: `assets/presenter/main.jpg`. Reel madhe ti circle madhe disto, cover var motha disto.
+- Vegvegle emotions (happy, thinking, surprised, worried, confident, excited, serious, smile) banvayla: GitHub > Actions > **Make expressions** > Run workflow (ekdach). Te `assets/presenter/` madhe apoaap save hotat.
+- Te naslyas sagle reels madhe mool photo vaparla jato.
+- Theme: dark navy (reference sarkha), purple/yellow accents. Series: "Bina ads ke lead generation - business growth".
