@@ -31,7 +31,7 @@ jobs:
       CLOUDINARY_UPLOAD_PRESET: ${{ secrets.CLOUDINARY_UPLOAD_PRESET }}
       GEMINI_TTS_VOICE: ${{ vars.GEMINI_TTS_VOICE }}
       GEMINI_TTS_STYLE: ${{ vars.GEMINI_TTS_STYLE }}
-      LEADS_PER_DAY: ${{ vars.LEADS_PER_DAY }}
+      LEADS_TIME: ${{ vars.LEADS_TIME }}
       LEADS_TTS: ${{ vars.LEADS_TTS }}
       
       VOICE_PITCH: ${{ vars.VOICE_PITCH }}

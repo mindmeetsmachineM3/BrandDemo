@@ -3,7 +3,7 @@ name: Leads MANUAL post
 on:
   workflow_dispatch:
     inputs:
-      count: {description: "How many Reels to post now (1-6)", default: "1"}
+      day: {description: "Which day to make (0-30). Empty = the next day of the series", default: ""}
       dry_run: {description: "Only build, do not post", type: boolean, default: false}
 concurrency: {group: leads-post, cancel-in-progress: false}
 permissions: {contents: write}
@@ -30,7 +30,8 @@ jobs:
           (sudo apt-get update -y && sudo apt-get install -y ffmpeg ) || echo "using pip ffmpeg"
       - name: Make and post
         run: |
-          ARGS="--now ${{ inputs.count }}"
+          ARGS="--now"
+          if [ -n "${{ inputs.day }}" ]; then ARGS="--day ${{ inputs.day }}"; fi
           if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
           python post.py $ARGS
       - name: Save state
