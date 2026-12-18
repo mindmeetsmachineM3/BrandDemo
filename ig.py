@@ -42,10 +42,31 @@ def upload_video(path):
     return r.json()["secure_url"]
 
 
-def reel(path, caption):
+def upload_image(path):
+    cloud, preset = _env("CLOUDINARY_CLOUD_NAME"), _env("CLOUDINARY_UPLOAD_PRESET")
+    with open(path, "rb") as f:
+        r = requests.post(f"https://api.cloudinary.com/v1_1/{cloud}/image/upload", data={"upload_preset": preset}, files={"file": f}, timeout=120)
+    if not r.ok:
+        raise RuntimeError(f"Cloudinary image upload failed: {r.status_code} {r.text[:200]}")
+    return r.json()["secure_url"]
+
+
+def reel(path, caption, cover=None):
+    """cover = path of a PNG/JPG used as the Reel cover (shown in the profile grid)"""
     uid, tok = _env("IG_USER_ID"), _env("IG_ACCESS_TOKEN")
     url = upload_video(path)
-    c = _check(requests.post(f"{GRAPH}/{uid}/media", data={"media_type": "REELS", "video_url": url, "caption": caption[:2150], "share_to_feed": "true", "access_token": tok}, timeout=120), "create container")
+    data = {"media_type": "REELS", "video_url": url, "caption": caption[:2150], "share_to_feed": "true", "access_token": tok}
+    if cover:
+        try:
+            data["cover_url"] = upload_image(cover)
+        except Exception as ex:
+            print("cover skipped:", str(ex)[:160], file=sys.stderr)
+    r = requests.post(f"{GRAPH}/{uid}/media", data=data, timeout=120)
+    if not r.ok and "cover_url" in data:                       # retry without the cover rather than lose the post
+        print("container with cover failed, retrying without:", r.text[:160], file=sys.stderr)
+        data.pop("cover_url")
+        r = requests.post(f"{GRAPH}/{uid}/media", data=data, timeout=120)
+    c = _check(r, "create container")
     cid = c["id"]
     for _ in range(60):                                   # wait until Instagram has processed the video (max ~5 min)
         time.sleep(5)

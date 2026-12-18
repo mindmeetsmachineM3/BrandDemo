@@ -92,7 +92,7 @@ LIBRARY = [
 ]
 
 SCENE_TYPES = {"hook", "stat", "funnel", "chat", "steps", "myth", "cta"}
-BAD = re.compile(r"guarantee|100\s*%|lakh|crore|₹\s*\d|rs\.?\s*\d|earn|kamai|paisa kamao|income|rich|millionaire|scam|genuine|fake|instant|daily\s*\d+\s*leads|sure shot|jackpot", re.I)
+BAD = re.compile(r"guarantee|100\s*%|lakh|crore|₹\s*\d|rs\.?\s*\d|\bearn|kamai|paisa kamao|income|rich|millionaire|scam|genuine|fake|instant|daily\s*\d+\s*leads|sure shot|jackpot", re.I)
 ALLOWED_PHRASES = re.compile(r"koi guarantee nahi|guarantee nahi", re.I)
 
 

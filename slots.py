@@ -15,9 +15,5 @@ def per_day():
 
 
 def times(today):
-    rng = random.Random("leads-" + today)
-    out = []
-    for a0, a1 in WINDOWS[per_day()]:
-        m = int(rng.uniform(a0, a1) * 60)
-        out.append(f"{m // 60:02d}:{m % 60:02d}")
-    return out
+    """the series posts once a day at a fixed time (LEADS_TIME, IST, default 19:00)"""
+    return [os.getenv("LEADS_TIME") or "19:00"]
