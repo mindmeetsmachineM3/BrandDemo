@@ -712,8 +712,8 @@ def install(S):
 
     def q_phone(s, img, u, t, d):
         q_common(s, img, u, t, d)
-        phone(img, 610, 760, 320, 560, "ad", t, s.day, icon=pick_icon(d["text"], s.day), tilt=8 + 3 * math.sin(t * 2))
-        for i, (x, y) in enumerate(((560, 780), (960, 1000))):
+        phone(img, 380, 640, 320, 560, "ad", t, s.day, icon=pick_icon(d["text"], s.day), tilt=8 + 3 * math.sin(t * 2))
+        for i, (x, y) in enumerate(((330, 700), (760, 1100))):
             r = 50 + 6 * math.sin(t * 4 + i)
             ImageDraw.Draw(img).ellipse((x - r, y - r, x + r, y + r), fill=AMB + (255,))
             text(img, (x, y + 2), "?", F(66), DK, "mm", shadow=False)

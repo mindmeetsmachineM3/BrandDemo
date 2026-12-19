@@ -122,7 +122,7 @@ class Series:
         self.day = day_no
         self.rg = random.Random(seed)
         self.bg = Light(abs(hash(seed)) % 10 ** 6)
-        self.chars = presenter.load()
+        self.chars = {}
         self._cc, self.moodmap, self.mood = {}, {}, "happy"
         lg = Path(__file__).parent / "assets" / "logo.png"
         self.logo = Image.open(lg).convert("RGBA").resize((88, 88), Image.LANCZOS) if lg.exists() else None
@@ -134,7 +134,8 @@ class Series:
         return self.chars.get(mood) or self.chars[self.rg.choice(list(self.chars))]
 
     def char(self, img, t, cx, base, h, mood, pop=1.0):
-        """presenter photo in a glowing circle (diameter ~ 0.92 h), emotion by mood"""
+        """no presenter in the reels (client request)"""
+        return
         im = self.pick(mood)
         if im is None:
             return
@@ -194,7 +195,7 @@ class Series:
                 idx = i
             acc += w
         lh = 84
-        y0 = 1745 - lh * len(lines)
+        y0 = 1650 - lh * len(lines)
         panel(img, 50, y0 - 22, W - 100, lh * len(lines) + 38, 36, fill=(10, 8, 40, 215), outline=(80, 70, 170, 255), ow=3)
         n = 0
         for ln in lines:
@@ -500,75 +501,55 @@ def cover_parts(d):
     return out[:4], note or _short(d["title"], 3)
 
 
-def _fade_photo(ph, W_=900, H_=1090):
-    """crop the portrait, tint it to the navy/purple look and fade its edges into the background"""
-    w, h = ph.size
-    y0, y1 = int(h * .05), int(h * .80)
-    ph = ph.crop((0, y0, w, y1)).resize((W_, int((y1 - y0) * W_ / w)), Image.LANCZOS)
-    ph = ph.crop((0, 0, W_, min(ph.height, H_))).convert("RGBA")
-    tint = Image.new("RGBA", ph.size, (60, 30, 140, 70))
-    ph = Image.alpha_composite(ph, tint)
-    a = np.ones((ph.height, ph.width), dtype=np.float32)
-    yy, xx = np.mgrid[0:ph.height, 0:ph.width]
-    a *= np.clip(yy / 160.0, 0, 1) * np.clip((ph.height - yy) / 300.0, 0, 1) * np.clip(xx / 130.0, 0, 1) * np.clip((ph.width - xx) / 130.0, 0, 1)
-    ph.putalpha(Image.fromarray((a * 255).astype(np.uint8)))
-    return ph
-
-
 def cover(day_no, out, seed="cover"):
-    """grid cover in the reference style: header, the client's photo, sticky note, DAY nn/30 chip, bold title, row of icon cards"""
+    """grid cover: the client's own poster photo on top, DAY nn/30 chip + bold title over its baked-in caption, row of icon cards, handle"""
     d = next(x for x in curriculum.DAYS if x["day"] == day_no)
     s = Series(day_no, seed)
     img = s.bg.frame(2.0)
     labels, note = cover_parts(d)
-    viz.glow(img, 540, 800, 470, (110, 60, 230), 150)
-    viz.glow(img, 200, 1100, 260, (40, 110, 230), 110)
     ph = presenter.cover_photo(day_no)
     if ph is not None:
-        fp = _fade_photo(ph)
-        img.alpha_composite(fp, (18, 330))
-    # header (on top of the photo)
-    text(img, (540, 215), "Lead Generation", F(108), WHITE, "mm", shadow=True)
-    rib = Image.new("RGBA", (700, 120), (0, 0, 0, 0))
-    ImageDraw.Draw(rib).rounded_rectangle((0, 10, 700, 100), 20, fill=AMB + (255,), outline=DK + (255,), width=4)
-    ImageDraw.Draw(rib).text((350, 56), "BUSINESS GROWTH", font=F(60), fill=DK + (255,), anchor="mm")
-    rib = rib.rotate(2, resample=Image.BICUBIC, expand=True)
-    img.alpha_composite(rib, (540 - rib.width // 2, 285))
-    # side graphics
-    k = day_no % 4
-    viz.phone(img, 40, 620, 250, 440, ["feed", "video", "chat", "ad"][k], 0, day_no, icon=viz.pick_icon(d["title"], day_no), tilt=7)
-    viz.chip(img, 165, 585, "LEADS", P, WHITE, 30, 24, icon="magnet") if k % 2 else viz.chip(img, 165, 585, "WHATSAPP", GRN, WHITE, 28, 22, icon="chat")
-    lay = Image.new("RGBA", (330, 300), (0, 0, 0, 0))
-    ld = ImageDraw.Draw(lay)
-    ld.rectangle((14, 20, 320, 290), fill=(0, 0, 0, 90)); ld.rectangle((4, 10, 308, 276), fill=(255, 238, 150, 255)); ld.ellipse((140, 0, 176, 36), fill=RED + (255,))
-    f = F(54)
-    ls = wrap(note.upper(), f, 270)[:3]
-    for i, ln in enumerate(ls):
-        ld.text((156, 150 + (i - (len(ls) - 1) / 2) * 62), ln, font=f, fill=DK + (255,), anchor="mm")
-    lay = lay.rotate(-6, resample=Image.BICUBIC, expand=True)
-    img.alpha_composite(lay, (710, 600))
-    # day chip + title
+        ph = ph.resize((1080, int(ph.height * 1080 / ph.width)), Image.LANCZOS).convert("RGBA")
+        a = np.ones((ph.height, ph.width), dtype=np.float32)
+        yy = np.mgrid[0:ph.height, 0:ph.width][0]
+        a *= np.clip((ph.height - yy) / 260.0, 0, 1)
+        ph.putalpha(Image.fromarray((a * 255).astype(np.uint8)))
+        img.alpha_composite(ph, (0, 0))
+    # panel that carries the day + title (hides the caption baked into the photo)
+    panel(img, 40, 760, 1000, 330, 50, fill=(12, 10, 52, 255), outline=(110, 90, 230, 255), ow=4)
     chp = Image.new("RGBA", (560, 130), (0, 0, 0, 0))
     ImageDraw.Draw(chp).rounded_rectangle((0, 8, 560, 118), 40, fill=viz.YEL + (255,), outline=DK + (255,), width=5)
     ImageDraw.Draw(chp).text((280, 62), "INTRO" if day_no == 0 else f"DAY {day_no:02d} / 30", font=F(80), fill=DK + (255,), anchor="mm")
     chp = chp.rotate(2.5, resample=Image.BICUBIC, expand=True)
-    img.alpha_composite(chp, (540 - chp.width // 2, 1160))
-    ls = wrap(d["title"].upper(), F(84), 960)[:2]
+    img.alpha_composite(chp, (540 - chp.width // 2, 725))
+    ls = wrap(d["title"].upper(), F(80), 940)[:2]
     for i, ln in enumerate(ls):
-        text(img, (540, 1340 + i * 100), ln, F(84), viz.YEL if i == len(ls) - 1 and len(ls) > 1 else WHITE, "mm", shadow=True)
+        text(img, (540, 925 + i * 96 - (0 if len(ls) > 1 else -30)), ln, F(80), viz.YEL if i == len(ls) - 1 and len(ls) > 1 else WHITE, "mm", shadow=True)
+    # sticky note (topic keyword)
+    lay = Image.new("RGBA", (300, 270), (0, 0, 0, 0))
+    ld = ImageDraw.Draw(lay)
+    ld.rectangle((14, 20, 290, 262), fill=(0, 0, 0, 90)); ld.rectangle((4, 10, 280, 250), fill=(255, 238, 150, 255)); ld.ellipse((126, 0, 160, 34), fill=RED + (255,))
+    f = F(48)
+    nl = wrap(note.upper(), f, 250)[:3]
+    for i, ln in enumerate(nl):
+        ld.text((142, 140 + (i - (len(nl) - 1) / 2) * 56), ln, font=f, fill=DK + (255,), anchor="mm")
+    lay = lay.rotate(-6, resample=Image.BICUBIC, expand=True)
+    img.alpha_composite(lay, (770, 1110))
+    # icon cards
     n = max(len(labels), 1)
     cw = int(min(230, (960 - 20 * (n - 1)) / n))
     x0 = 540 - (n * cw + 20 * (n - 1)) / 2
     for i, lb in enumerate(labels):
         x = x0 + i * (cw + 20)
         c = viz.ACC[(day_no + i) % 6]
-        s.card(img, x, 1520, cw, 200, 34, fill=CARD, outline=c)
-        img.alpha_composite(viz.ic(viz.pick_icon(lb, i + day_no), 80, c, CARD), (int(x + cw / 2 - 40), 1534))
+        s.card(img, x, 1450, cw, 200, 34, fill=CARD, outline=c)
+        img.alpha_composite(viz.ic(viz.pick_icon(lb, i + day_no), 80, c, CARD), (int(x + cw / 2 - 40), 1464))
         wl = wrap(lb, F(28), cw - 16)[:2]
         for k2, l in enumerate(wl):
-            text(img, (x + cw / 2, 1645 + k2 * 34 - (len(wl) - 1) * 14), l, F(28), WHITE, "mm", shadow=False)
-    panel(img, 290, 1755, 500, 66, 33, fill=(60, 48, 140, 255))
-    text(img, (540, 1788), "@" + HANDLE, F(34), WHITE, "mm", shadow=False)
+            text(img, (x + cw / 2, 1575 + k2 * 34 - (len(wl) - 1) * 14), l, F(28), WHITE, "mm", shadow=False)
+    text(img, (540, 1730), "Lead Generation  •  Business Growth", F(40), ACCT, "mm", shadow=False)
+    panel(img, 290, 1785, 500, 66, 33, fill=(60, 48, 140, 255))
+    text(img, (540, 1818), "@" + HANDLE, F(34), WHITE, "mm", shadow=False)
     img.convert("RGB").save(out, quality=92)
     return out
 
